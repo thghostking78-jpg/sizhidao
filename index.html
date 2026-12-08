@@ -1,16 +1,13 @@
-```html
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>線上四支刀 P2P 好友語音版 v6</title>
-  <!-- 安全載入 PeerJS：即使離線或被網路阻擋，單機對電腦 AI 測試與完整介面仍可獨立運作 -->
-  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
+  <title>線上四支刀 Firebase 雲端語音版 v6</title>
+  <!-- 載入 Firebase Realtime Database SDK（支援手機瀏覽器與 LINE 內建瀏覽器穩定連線） -->
+  <script src="[https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js](https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js)"></script>
+  <script src="[https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js](https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js)"></script>
   <style>
-    /* =========================================================================
-       1. 基礎重置與高對比深綠賭桌主題（100% 純內嵌 CSS，零外部框架依賴）
-       ========================================================================= */
     :root {
       --bg-deep: #061b12;
       --bg-felt: #0a2c1d;
@@ -46,24 +43,13 @@
       touch-action: manipulation;
     }
 
-    .hidden {
-      display: none !important;
-    }
-
-    button, input, textarea {
-      font-family: inherit;
-      color: inherit;
-    }
-
+    .hidden { display: none !important; }
+    button, input, textarea { font-family: inherit; color: inherit; }
     button {
-      cursor: pointer;
-      border: none;
-      outline: none;
+      cursor: pointer; border: none; outline: none;
       transition: transform 0.12s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
-      user-select: none;
-      -webkit-user-select: none;
+      user-select: none; -webkit-user-select: none;
     }
-
     button:active:not(:disabled) { transform: scale(0.96); }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
 
@@ -71,177 +57,47 @@
       background: rgba(4, 18, 12, 0.94);
       border: 1.5px solid rgba(52, 211, 153, 0.36);
       border-radius: var(--radius-md);
-      color: #ffffff;
-      padding: 11px 13px;
-      font-size: 15px;
-      width: 100%;
-      outline: none;
+      color: #ffffff; padding: 11px 13px; font-size: 15px; width: 100%; outline: none;
     }
-
-    input:focus, textarea:focus {
-      border-color: var(--gold);
-      box-shadow: 0 0 0 2px rgba(245, 197, 66, 0.24);
-    }
-
-    /* =========================================================================
-       2. LINE 警示橫幅、頂部常駐狀態列與主版面
-       ========================================================================= */
-    .line-banner {
-      background: linear-gradient(90deg, #991b1b, #b91c1c);
-      color: #fff;
-      padding: 10px 12px;
-      border-bottom: 1px solid rgba(252, 165, 165, 0.45);
-      font-size: 12.5px;
-    }
-
-    .line-banner-inner {
-      max-width: 520px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
+    input:focus, textarea:focus { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(245, 197, 66, 0.24); }
 
     .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 40;
+      position: sticky; top: 0; z-index: 40;
       background: rgba(5, 20, 14, 0.96);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border-gold);
-      padding: 8px 10px;
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-gold); padding: 8px 10px;
     }
-
-    .topbar-inner {
-      max-width: 520px;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-    }
-
-    .brand-block {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      min-width: 0;
-    }
-
-    .brand-title {
-      font-size: 15px;
-      font-weight: 900;
-      color: var(--gold);
-      letter-spacing: 0.4px;
-      white-space: nowrap;
-    }
+    .topbar-inner { max-width: 520px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .brand-block { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .brand-title { font-size: 15px; font-weight: 900; color: var(--gold); letter-spacing: 0.4px; white-space: nowrap; }
 
     .conn-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 4px 8px;
-      border-radius: 999px;
-      background: rgba(14, 46, 33, 0.96);
-      border: 1px solid rgba(110, 231, 183, 0.3);
-      font-size: 11px;
-      font-weight: 700;
-      color: #d1fae5;
-      white-space: nowrap;
-      max-width: 132px;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      display: inline-flex; align-items: center; gap: 5px; padding: 4px 8px; border-radius: 999px;
+      background: rgba(14, 46, 33, 0.96); border: 1px solid rgba(110, 231, 183, 0.3);
+      font-size: 11px; font-weight: 700; color: #d1fae5; white-space: nowrap; max-width: 132px; overflow: hidden; text-overflow: ellipsis;
     }
-
-    .status-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
-
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
     .dot-green { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
     .dot-yellow { background: #facc15; animation: pulseDot 1.2s infinite; }
     .dot-red { background: #ef4444; box-shadow: 0 0 6px #ef4444; }
+    @keyframes pulseDot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.85); } }
 
-    @keyframes pulseDot {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.4; transform: scale(0.85); }
-    }
-
-    .topbar-tools {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      flex-shrink: 0;
-    }
-
+    .topbar-tools { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
     .icon-btn {
-      height: 34px;
-      min-width: 34px;
-      padding: 0 8px;
-      border-radius: 10px;
-      background: rgba(15, 52, 37, 0.95);
-      border: 1px solid rgba(52, 211, 153, 0.32);
-      color: #ecfdf5;
-      font-size: 14px;
-      font-weight: 800;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
-      position: relative;
+      height: 34px; min-width: 34px; padding: 0 8px; border-radius: 10px;
+      background: rgba(15, 52, 37, 0.95); border: 1px solid rgba(52, 211, 153, 0.32);
+      color: #ecfdf5; font-size: 14px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; gap: 3px; position: relative;
     }
-
     .icon-btn.off { opacity: 0.45; border-color: rgba(148, 163, 184, 0.3); }
-
     .badge-dot {
-      position: absolute;
-      top: -3px;
-      right: -3px;
-      min-width: 15px;
-      height: 15px;
-      padding: 0 4px;
-      border-radius: 999px;
-      background: #ef4444;
-      color: #fff;
-      font-size: 10px;
-      font-weight: 900;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
+      position: absolute; top: -3px; right: -3px; min-width: 15px; height: 15px; padding: 0 4px; border-radius: 999px;
+      background: #ef4444; color: #fff; font-size: 10px; font-weight: 900; display: inline-flex; align-items: center; justify-content: center;
     }
 
-    .app-main {
-      max-width: 520px;
-      margin: 0 auto;
-      padding: 12px 12px calc(144px + env(safe-area-inset-bottom, 0px));
-    }
-
-    /* =========================================================================
-       3. 通用卡片、按鈕、回復卡片與標籤
-       ========================================================================= */
-    .panel {
-      background: var(--bg-panel);
-      border: 1px solid var(--border-felt);
-      border-radius: var(--radius-lg);
-      padding: 14px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38);
-    }
-
-    .panel-gold {
-      border-color: var(--border-gold);
-      background: linear-gradient(180deg, rgba(16, 54, 38, 0.96), rgba(8, 30, 21, 0.96));
-    }
-
-    .recovery-card {
-      background: linear-gradient(135deg, rgba(6, 95, 70, 0.96), rgba(4, 120, 87, 0.96));
-      border: 2px solid #34d399;
-      border-radius: var(--radius-lg);
-      padding: 14px;
-      box-shadow: 0 10px 26px rgba(16, 185, 129, 0.3);
-    }
+    .app-main { max-width: 520px; margin: 0 auto; padding: 12px 12px calc(144px + env(safe-area-inset-bottom, 0px)); }
+    .panel { background: var(--bg-panel); border: 1px solid var(--border-felt); border-radius: var(--radius-lg); padding: 14px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38); }
+    .panel-gold { border-color: var(--border-gold); background: linear-gradient(180deg, rgba(16, 54, 38, 0.96), rgba(8, 30, 21, 0.96)); }
+    .recovery-card { background: linear-gradient(135deg, rgba(6, 95, 70, 0.96), rgba(4, 120, 87, 0.96)); border: 2px solid #34d399; border-radius: var(--radius-lg); padding: 14px; box-shadow: 0 10px 26px rgba(16, 185, 129, 0.3); }
 
     .stack { display: flex; flex-direction: column; gap: 12px; }
     .stack-sm { display: flex; flex-direction: column; gap: 8px; }
@@ -251,166 +107,62 @@
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 12px 14px;
-      border-radius: var(--radius-md);
-      font-size: 14px;
-      font-weight: 800;
-      text-align: center;
-      min-height: 44px;
-    }
-
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 12px 14px; border-radius: var(--radius-md); font-size: 14px; font-weight: 800; text-align: center; min-height: 44px; }
     .btn-sm { padding: 7px 11px; font-size: 12px; border-radius: 10px; min-height: 34px; }
     .btn-xs { padding: 4px 8px; font-size: 11px; border-radius: 8px; min-height: 28px; }
     .btn-full { width: 100%; }
-
-    .btn-gold {
-      background: linear-gradient(135deg, #fde047 0%, #f59e0b 100%);
-      color: #1c1917;
-      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
-    }
-
-    .btn-emerald {
-      background: linear-gradient(135deg, #10b981 0%, #047857 100%);
-      color: #ffffff;
-      border: 1px solid rgba(110, 231, 183, 0.45);
-    }
-
-    .btn-dark {
-      background: rgba(14, 48, 34, 0.96);
-      color: #d1fae5;
-      border: 1px solid rgba(52, 211, 153, 0.34);
-    }
-
-    .btn-danger {
-      background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
-      color: #ffffff;
-      border: 1px solid rgba(252, 165, 165, 0.4);
-    }
-
-    .btn-sky {
-      background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
-      color: #ffffff;
-      border: 1px solid rgba(125, 211, 252, 0.45);
-    }
+    .btn-gold { background: linear-gradient(135deg, #fde047 0%, #f59e0b 100%); color: #1c1917; box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35); }
+    .btn-emerald { background: linear-gradient(135deg, #10b981 0%, #047857 100%); color: #ffffff; border: 1px solid rgba(110, 231, 183, 0.45); }
+    .btn-dark { background: rgba(14, 48, 34, 0.96); color: #d1fae5; border: 1px solid rgba(52, 211, 153, 0.34); }
+    .btn-danger { background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%); color: #ffffff; border: 1px solid rgba(252, 165, 165, 0.4); }
+    .btn-sky { background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color: #ffffff; border: 1px solid rgba(125, 211, 252, 0.45); }
 
     .opt-btn.active { background: var(--gold); color: #1c1917; border-color: #fde68a; }
     .section-title { font-size: 14px; font-weight: 900; color: var(--gold); margin: 0; }
     .muted { font-size: 12px; color: var(--text-sub); opacity: 0.88; }
 
-    .tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-      padding: 2px 7px;
-      border-radius: 999px;
-      font-size: 10.5px;
-      font-weight: 800;
-      white-space: nowrap;
-    }
-
+    .tag { display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 800; white-space: nowrap; }
     .tag-gold { background: rgba(245, 197, 66, 0.22); color: #fde68a; border: 1px solid rgba(245, 197, 66, 0.5); }
     .tag-green { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.45); }
     .tag-sky { background: rgba(56, 189, 248, 0.2); color: #bae6fd; border: 1px solid rgba(56, 189, 248, 0.45); }
     .tag-red { background: rgba(239, 68, 68, 0.24); color: #fecaca; border: 1px solid rgba(239, 68, 68, 0.5); }
     .tag-luo { background: linear-gradient(135deg, rgba(234, 88, 12, 0.52), rgba(245, 158, 11, 0.52)); color: #fef08a; border: 1px solid #fbbf24; }
 
-    /* =========================================================================
-       4. 首頁 / 個人名片 / 規則設定區
-       ========================================================================= */
     .hero-box { text-align: center; padding: 4px 4px 0; }
     .hero-title { font-size: 24px; font-weight: 900; color: var(--gold); margin: 0; text-shadow: 0 2px 12px rgba(245, 197, 66, 0.28); }
     .hero-sub { font-size: 12.5px; color: var(--text-sub); margin: 4px 0 0; }
 
     .avatar-strip { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
     .avatar-strip::-webkit-scrollbar { display: none; }
-
-    .avatar-opt {
-      width: 40px; height: 40px; border-radius: 12px;
-      background: rgba(6, 24, 17, 0.94); border: 1.5px solid rgba(52, 211, 153, 0.25);
-      font-size: 20px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;
-    }
+    .avatar-opt { width: 40px; height: 40px; border-radius: 12px; background: rgba(6, 24, 17, 0.94); border: 1.5px solid rgba(52, 211, 153, 0.25); font-size: 20px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; }
     .avatar-opt.selected { background: rgba(245, 197, 66, 0.22); border-color: var(--gold); box-shadow: 0 0 0 2px rgba(245, 197, 66, 0.28); }
 
-    .code-display {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 28px; font-weight: 900; letter-spacing: 5px; color: var(--gold); text-align: center;
-      padding: 8px 12px; background: rgba(4, 18, 12, 0.92); border: 1.5px dashed rgba(245, 197, 66, 0.55); border-radius: var(--radius-md);
-    }
-
-    .friend-code-box {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      background: rgba(5, 21, 15, 0.88); border: 1px solid rgba(245, 197, 66, 0.36); border-radius: var(--radius-md); padding: 9px 12px;
-    }
-
+    .code-display { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 28px; font-weight: 900; letter-spacing: 5px; color: var(--gold); text-align: center; padding: 8px 12px; background: rgba(4, 18, 12, 0.92); border: 1.5px dashed rgba(245, 197, 66, 0.55); border-radius: var(--radius-md); }
+    .friend-code-box { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: rgba(5, 21, 15, 0.88); border: 1px solid rgba(245, 197, 66, 0.36); border-radius: var(--radius-md); padding: 9px 12px; }
     .friend-code-val { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 17px; font-weight: 900; letter-spacing: 2px; color: var(--gold); }
+    .rule-pill-box { background: rgba(4, 19, 13, 0.88); border: 1px solid rgba(245, 197, 66, 0.38); border-radius: 10px; padding: 8px 10px; font-size: 12px; color: #fef3c7; }
+    .error-box { background: rgba(127, 29, 29, 0.9); border: 1px solid rgba(248, 113, 113, 0.65); border-radius: var(--radius-md); padding: 10px 12px; font-size: 12.5px; color: #fee2e2; line-height: 1.5; }
 
-    .rule-pill-box {
-      background: rgba(4, 19, 13, 0.88); border: 1px solid rgba(245, 197, 66, 0.38); border-radius: 10px;
-      padding: 8px 10px; font-size: 12px; color: #fef3c7;
-    }
-
-    .error-box {
-      background: rgba(127, 29, 29, 0.9); border: 1px solid rgba(248, 113, 113, 0.65); border-radius: var(--radius-md);
-      padding: 10px 12px; font-size: 12.5px; color: #fee2e2; line-height: 1.5;
-    }
-
-    /* =========================================================================
-       5. 牌桌、座位、觀戰候位橫幅與高對比撲克牌
-       ========================================================================= */
-    .table-header {
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 12px;
-    }
-
+    .table-header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; padding: 10px 12px; }
     .pot-val { font-size: 20px; font-weight: 900; color: var(--gold); }
     .chips-val { font-size: 17px; font-weight: 900; color: #ffffff; }
+    .phase-pill { padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 900; background: rgba(245, 197, 66, 0.18); color: #fde68a; border: 1px solid rgba(245, 197, 66, 0.5); text-align: center; }
 
-    .phase-pill {
-      padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 900;
-      background: rgba(245, 197, 66, 0.18); color: #fde68a; border: 1px solid rgba(245, 197, 66, 0.5); text-align: center;
-    }
-
-    .spectator-banner {
-      background: var(--sky-bg); border: 1.5px solid rgba(56, 189, 248, 0.65); border-radius: var(--radius-lg);
-      padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    }
-
-    .spectator-bar {
-      background: rgba(8, 30, 22, 0.94); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: var(--radius-md);
-      padding: 7px 10px; display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none;
-    }
+    .spectator-banner { background: var(--sky-bg); border: 1.5px solid rgba(56, 189, 248, 0.65); border-radius: var(--radius-lg); padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .spectator-bar { background: rgba(8, 30, 22, 0.94); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: var(--radius-md); padding: 7px 10px; display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none; }
     .spectator-bar::-webkit-scrollbar { display: none; }
+    .spectator-chip { position: relative; display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px; border-radius: 999px; background: rgba(12, 74, 110, 0.88); border: 1px solid rgba(56, 189, 248, 0.45); font-size: 11.5px; font-weight: 700; color: #e0f2fe; white-space: nowrap; flex-shrink: 0; }
 
-    .spectator-chip {
-      position: relative; display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px; border-radius: 999px;
-      background: rgba(12, 74, 110, 0.88); border: 1px solid rgba(56, 189, 248, 0.45);
-      font-size: 11.5px; font-weight: 700; color: #e0f2fe; white-space: nowrap; flex-shrink: 0;
-    }
-
-    .seat-card {
-      position: relative; background: rgba(9, 34, 24, 0.95); border: 1px solid rgba(52, 211, 153, 0.28);
-      border-radius: var(--radius-md); padding: 9px 10px; min-width: 0;
-    }
+    .seat-card { position: relative; background: rgba(9, 34, 24, 0.95); border: 1px solid rgba(52, 211, 153, 0.28); border-radius: var(--radius-md); padding: 9px 10px; min-width: 0; }
     .seat-card.turn-active { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(245, 197, 66, 0.38); background: rgba(18, 58, 41, 0.96); }
     .seat-card.is-me { border-color: rgba(110, 231, 183, 0.65); }
     .seat-card.dimmed { opacity: 0.56; }
-
     .seat-name { font-size: 12.5px; font-weight: 800; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .mini-backs { display: inline-flex; gap: 2px; }
     .mini-back { width: 10px; height: 15px; border-radius: 2px; background: linear-gradient(135deg, #1d4ed8, #1e3a8a); border: 1px solid #93c5fd; }
 
-    /* 撲克牌本體（白底高對比紅黑花色） */
     .poker-card {
-      width: 68px; height: 98px;
-      background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+      width: 68px; height: 98px; background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
       border: 2px solid #cbd5e1; border-radius: 11px; padding: 5px 6px;
       display: flex; flex-direction: column; justify-content: space-between;
       box-shadow: 0 5px 14px rgba(0, 0, 0, 0.45); position: relative; cursor: pointer; user-select: none;
@@ -419,11 +171,7 @@
     .poker-card.sm { width: 42px; height: 60px; padding: 3px 4px; border-radius: 7px; cursor: default; }
     .poker-card.red { color: #d92d20; }
     .poker-card.black { color: #111827; }
-    .poker-card.selected {
-      transform: translateY(-10px) scale(1.05);
-      border-color: #f59e0b;
-      box-shadow: 0 0 0 3px rgba(245, 197, 66, 0.65), 0 10px 20px rgba(0, 0, 0, 0.55);
-    }
+    .poker-card.selected { transform: translateY(-10px) scale(1.05); border-color: #f59e0b; box-shadow: 0 0 0 3px rgba(245, 197, 66, 0.65), 0 10px 20px rgba(0, 0, 0, 0.55); }
 
     .card-corner { display: flex; flex-direction: column; align-items: center; line-height: 1; align-self: flex-start; }
     .card-rank { font-size: 19px; font-weight: 900; letter-spacing: -0.5px; }
@@ -442,16 +190,7 @@
     .timer-fill { height: 100%; background: linear-gradient(90deg, #10b981, #f5c542); width: 100%; transition: width 0.35s linear; }
     .timer-fill.urgent { background: linear-gradient(90deg, #f97316, #ef4444); }
 
-    /* 開牌明細卡片 */
-    .showdown-card {
-      background: rgba(5, 22, 16, 0.92);
-      border: 1px solid rgba(52, 211, 153, 0.28);
-      border-radius: 14px;
-      padding: 10px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
+    .showdown-card { background: rgba(5, 22, 16, 0.92); border: 1px solid rgba(52, 211, 153, 0.28); border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
     .showdown-card.winner { border-color: #f5c542; background: rgba(120, 53, 15, 0.28); }
     .showdown-card.survivor { border-color: #38bdf8; background: rgba(12, 74, 110, 0.28); }
     .showdown-card.eliminated { opacity: 0.78; border-color: rgba(248, 113, 113, 0.4); }
@@ -462,101 +201,41 @@
       white-space: nowrap; max-width: 175px; overflow: hidden; text-overflow: ellipsis;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45); z-index: 25; pointer-events: none; animation: popBubble 0.2s ease-out;
     }
-    @keyframes popBubble {
-      from { opacity: 0; transform: translate(-50%, 6px) scale(0.9); }
-      to { opacity: 1; transform: translate(-50%, 0) scale(1); }
-    }
+    @keyframes popBubble { from { opacity: 0; transform: translate(-50%, 6px) scale(0.9); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
 
-    /* =========================================================================
-       6. 底部固定快捷嗆聲與聊天列、彈窗與 Toast
-       ========================================================================= */
-    .chat-dock {
-      position: fixed; left: 0; right: 0; bottom: 0; z-index: 35;
-      background: rgba(5, 21, 15, 0.97); border-top: 1px solid var(--border-gold);
-      padding: 7px 10px calc(8px + env(safe-area-inset-bottom, 0px));
-      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-    }
+    .chat-dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 35; background: rgba(5, 21, 15, 0.97); border-top: 1px solid var(--border-gold); padding: 7px 10px calc(8px + env(safe-area-inset-bottom, 0px)); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
     .chat-dock-inner { max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: 6px; }
     .taunt-strip { display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
     .taunt-strip::-webkit-scrollbar { display: none; }
-
-    .taunt-chip {
-      flex-shrink: 0; padding: 6px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 800;
-      background: rgba(15, 53, 38, 0.96); color: #ecfdf5; border: 1px solid rgba(52, 211, 153, 0.35);
-    }
+    .taunt-chip { flex-shrink: 0; padding: 6px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 800; background: rgba(15, 53, 38, 0.96); color: #ecfdf5; border: 1px solid rgba(52, 211, 153, 0.35); }
     .taunt-chip.gold { background: var(--gold); color: #1c1917; border-color: #fde68a; }
     .taunt-chip.hot { background: rgba(154, 52, 18, 0.94); color: #fef08a; border-color: rgba(251, 146, 60, 0.65); }
 
-    .chat-log-mini {
-      max-height: 54px; overflow-y: auto; font-size: 11.5px; color: #d1fae5;
-      background: rgba(3, 14, 10, 0.78); border-radius: 8px; padding: 4px 8px;
-      display: flex; flex-direction: column; gap: 2px;
-    }
+    .chat-log-mini { max-height: 54px; overflow-y: auto; font-size: 11.5px; color: #d1fae5; background: rgba(3, 14, 10, 0.78); border-radius: 8px; padding: 4px 8px; display: flex; flex-direction: column; gap: 2px; }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, 0.78); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 14px; }
+    .modal-card { width: 100%; max-width: 460px; max-height: 86dvh; overflow-y: auto; background: #09261a; border: 1.5px solid var(--border-gold); border-radius: 20px; padding: 16px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7); }
+    .friend-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: rgba(5, 22, 16, 0.9); border: 1px solid rgba(52, 211, 153, 0.25); border-radius: 12px; padding: 9px 10px; }
 
-    .modal-backdrop {
-      position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, 0.78);
-      backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 14px;
-    }
-
-    .modal-card {
-      width: 100%; max-width: 460px; max-height: 86dvh; overflow-y: auto;
-      background: #09261a; border: 1.5px solid var(--border-gold); border-radius: 20px; padding: 16px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
-    }
-
-    .friend-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      background: rgba(5, 22, 16, 0.9); border: 1px solid rgba(52, 211, 153, 0.25); border-radius: 12px; padding: 9px 10px;
-    }
-
-    .toast-stack {
-      position: fixed; top: 58px; left: 50%; transform: translateX(-50%); z-index: 80;
-      width: calc(100% - 24px); max-width: 420px; display: flex; flex-direction: column; gap: 6px; pointer-events: none;
-    }
-
-    .toast-item {
-      padding: 9px 13px; border-radius: 12px; font-size: 12.5px; font-weight: 800; text-align: center;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45); animation: fadeSlide 0.2s ease-out;
-    }
+    .toast-stack { position: fixed; top: 58px; left: 50%; transform: translateX(-50%); z-index: 80; width: calc(100% - 24px); max-width: 420px; display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
+    .toast-item { padding: 9px 13px; border-radius: 12px; font-size: 12.5px; font-weight: 800; text-align: center; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45); animation: fadeSlide 0.2s ease-out; }
     .toast-info { background: rgba(15, 52, 37, 0.96); color: #ecfdf5; border: 1px solid #34d399; }
     .toast-success { background: rgba(6, 78, 59, 0.96); color: #fef08a; border: 1px solid var(--gold); }
     .toast-error { background: rgba(127, 29, 29, 0.96); color: #fee2e2; border: 1px solid #f87171; }
-
     @keyframes fadeSlide { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
 
-    .big-banner {
-      position: fixed; top: 34%; left: 50%; transform: translate(-50%, -50%); z-index: 75;
-      width: calc(100% - 32px); max-width: 380px;
-      background: linear-gradient(135deg, rgba(120, 53, 15, 0.97), rgba(180, 83, 9, 0.97));
-      border: 2px solid #fde047; border-radius: 20px; padding: 18px 16px; text-align: center;
-      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.72); pointer-events: none;
-    }
+    .big-banner { position: fixed; top: 34%; left: 50%; transform: translate(-50%, -50%); z-index: 75; width: calc(100% - 32px); max-width: 380px; background: linear-gradient(135deg, rgba(120, 53, 15, 0.97), rgba(180, 83, 9, 0.97)); border: 2px solid #fde047; border-radius: 20px; padding: 18px 16px; text-align: center; box-shadow: 0 18px 45px rgba(0, 0, 0, 0.72); pointer-events: none; }
     .big-banner-title { font-size: 22px; font-weight: 900; color: #fef08a; }
     .big-banner-sub { font-size: 13px; font-weight: 700; color: #ffffff; margin-top: 4px; }
   </style>
 </head>
 <body>
-  <!-- ==================== LINE 內建瀏覽器警示橫幅 ==================== -->
-  <div id="line-browser-banner" class="line-banner hidden">
-    <div class="line-banner-inner">
-      <div>
-        <strong>⚠️ 偵測到 LINE 內建瀏覽器！</strong>手機在 LINE 裡開啟常阻擋 P2P 連線，請點右下角分享或右上角「⋯」改用 <strong>Safari / Chrome 開啟</strong>。
-      </div>
-      <div class="row-wrap">
-        <button class="btn btn-sm btn-gold" onclick="forceExternalBrowser()">↗️ 強制跳轉外部瀏覽器</button>
-        <button class="btn btn-sm btn-dark" onclick="copyExternalUrl()">📋 複製外部開啟網址</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== 頂部常駐狀態列 ==================== -->
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand-block">
         <span class="brand-title">🔪 四支刀</span>
         <button class="conn-pill" onclick="openDiagModal()" title="點擊查看連線診斷">
           <span id="conn-dot" class="status-dot dot-yellow"></span>
-          <span id="conn-label">連線檢查中</span>
+          <span id="conn-label">雲端連線中</span>
         </button>
       </div>
       <div class="topbar-tools">
@@ -571,23 +250,20 @@
     </div>
   </header>
 
-  <!-- ==================== Toast 與 大牌公告橫幅 ==================== -->
   <div id="toast-container" class="toast-stack"></div>
   <div id="big-banner" class="big-banner hidden">
     <div id="big-banner-title" class="big-banner-title">🔪 四支刀！</div>
     <div id="big-banner-sub" class="big-banner-sub">橫掃全場！</div>
   </div>
 
-  <!-- ==================== 主內容區 ==================== -->
   <main class="app-main">
-    <!-- ==================== 1. 首頁大廳 ==================== -->
+    <!-- 1. 首頁大廳 -->
     <section id="view-home" class="stack">
       <div class="hero-box">
-        <h1 class="hero-title">線上四支刀 P2P v6</h1>
-        <p class="hero-sub">正統前後墩雙壓判定・J/Q/K 是囉・斷線一鍵回桌</p>
+        <h1 class="hero-title">線上四支刀 雲端版 v6</h1>
+        <p class="hero-sub">Firebase 即時同步・J/Q/K 是囉・斷線一鍵回桌</p>
       </div>
 
-      <!-- 斷線／重開自動恢復牌局卡片 -->
       <div id="session-recovery-card" class="recovery-card stack-sm hidden">
         <div class="row-between">
           <strong id="recovery-title" style="font-size:14.5px; color:#fef08a;">🔄 偵測到進行中的牌局（房號 ----）</strong>
@@ -602,11 +278,10 @@
         </div>
       </div>
 
-      <!-- 個人資料與永久 6 碼好友碼 -->
       <div class="panel panel-gold stack-sm">
         <div class="row-between">
           <h2 class="section-title">🪪 我的牌咖名片</h2>
-          <span class="tag tag-green" id="social-status-tag">好友通道待機</span>
+          <span class="tag tag-green" id="social-status-tag">雲端通道連線中</span>
         </div>
 
         <div>
@@ -631,7 +306,6 @@
         </div>
       </div>
 
-      <!-- 建立新房間 -->
       <div class="panel stack-sm">
         <h2 class="section-title">🏠 開桌當房主（支援單機加電腦測試）</h2>
         <button class="btn btn-gold btn-full" onclick="createRoom()">🎴 建立新房間（可單機加電腦）</button>
@@ -640,7 +314,6 @@
         </div>
       </div>
 
-      <!-- 加入房間 -->
       <div class="panel stack-sm">
         <h2 class="section-title">🚪 加入朋友房間（開打中可觀戰候位）</h2>
         <div class="row">
@@ -650,20 +323,16 @@
         <div id="join-error-box" class="error-box hidden"></div>
       </div>
 
-      <!-- 分享固定網址與部署說明（讓朋友也能先開局） -->
       <div class="panel stack-sm">
         <h2 class="section-title">📌 讓朋友也能隨時自己開局</h2>
         <div class="grid-2">
           <button class="btn btn-sm btn-emerald" onclick="copyLobbyBaseUrl()">📌 複製大廳固定網址</button>
-          <button class="btn btn-sm btn-sky" onclick="openModal('modal-deploy')">📤 部署與離線保存說明</button>
+          <button class="btn btn-sm btn-dark" onclick="openFriendsModal()">👥 開啟好友清單</button>
         </div>
-        <button class="btn btn-sm btn-dark btn-full" onclick="openFriendsModal()">
-          👥 開啟好友清單（在線偵測・一鍵邀房 / 跟房）
-        </button>
       </div>
     </section>
 
-    <!-- ==================== 2. 房間等候大廳 ==================== -->
+    <!-- 2. 房間等候大廳 -->
     <section id="view-lobby" class="stack hidden">
       <div class="panel panel-gold stack-sm">
         <div class="row-between">
@@ -680,11 +349,10 @@
         </div>
 
         <div id="wakelock-hint" class="muted" style="text-align:center; font-size:11px;">
-          🛡️ 房主已啟用螢幕防休眠與自動存檔；切去 LINE 貼連結再回來會自動無縫續連。
+          🛡️ Firebase 雲端即時同步中，切去 LINE 貼連結再回來也不會斷線！
         </div>
       </div>
 
-      <!-- 房主規則設定面板（全桌同步） -->
       <div class="panel stack-sm">
         <h3 class="section-title">⚙️ 本桌規則設定（全桌即時同步）</h3>
         <div class="rule-pill-box">
@@ -731,7 +399,6 @@
         </div>
       </div>
 
-      <!-- 玩家列表 -->
       <div class="panel stack-sm">
         <div class="row-between">
           <h3 class="section-title">👥 牌桌玩家 (<span id="lobby-player-count">1</span>/8)</h3>
@@ -748,9 +415,8 @@
       </div>
     </section>
 
-    <!-- ==================== 3. 牌桌主畫面 ==================== -->
+    <!-- 3. 牌桌主畫面 -->
     <section id="view-game" class="stack hidden">
-      <!-- 頂部底池 / 階段 / 籌碼與一鍵重連同步 -->
       <div class="panel panel-gold table-header">
         <div>
           <div class="muted" style="font-size:11px;">當前底池</div>
@@ -772,7 +438,6 @@
         </div>
       </div>
 
-      <!-- 觀戰候位者專屬橫幅 -->
       <div id="spectator-self-banner" class="spectator-banner hidden">
         <div style="min-width:0;">
           <div id="spectator-banner-title" style="font-size:13px; font-weight:900; color:#e0f2fe;">👀 觀戰候位中</div>
@@ -785,16 +450,13 @@
         </button>
       </div>
 
-      <!-- 全桌可見：觀戰候位區名單 -->
       <div id="spectator-queue-bar" class="spectator-bar hidden">
         <span style="font-size:11.5px; font-weight:900; color:#7dd3fc; flex-shrink:0;">👀 觀戰候位區：</span>
         <div id="spectator-queue-list" class="row" style="gap:6px;"></div>
       </div>
 
-      <!-- 正式座位區 -->
       <div id="opponents-grid" class="grid-2"></div>
 
-      <!-- 中央階段操作面板 -->
       <div class="panel stack-sm">
         <!-- A. 刁牌階段 -->
         <div id="phase-arrange" class="stack-sm hidden">
@@ -878,7 +540,7 @@
           </div>
         </div>
 
-        <!-- C. 開牌結算階段（清晰前後墩與雙壓明細） -->
+        <!-- C. 開牌結算階段 -->
         <div id="phase-showdown" class="stack-sm hidden">
           <div style="text-align:center;">
             <div id="showdown-title" style="font-size:18px; font-weight:900; color:#f5c542;">🎴 開牌結果</div>
@@ -907,7 +569,7 @@
     </section>
   </main>
 
-  <!-- ==================== 底部快捷嗆聲與聊天列 ==================== -->
+  <!-- 底部快捷嗆聲與聊天列 -->
   <div id="quick-chat-bar" class="chat-dock hidden">
     <div class="chat-dock-inner">
       <div class="row-between">
@@ -925,11 +587,11 @@
     </div>
   </div>
 
-  <!-- ==================== 彈窗 1：免伺服器 P2P 好友系統 ==================== -->
+  <!-- 彈窗 1：好友系統 -->
   <div id="modal-friends" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('modal-friends')">
     <div class="modal-card stack-sm">
       <div class="row-between">
-        <h3 class="section-title" style="font-size:16px;">👥 P2P 好友系統</h3>
+        <h3 class="section-title" style="font-size:16px;">👥 雲端好友系統</h3>
         <button class="btn btn-xs btn-dark" onclick="closeModal('modal-friends')">✕ 關閉</button>
       </div>
 
@@ -967,7 +629,7 @@
     </div>
   </div>
 
-  <!-- ==================== 彈窗 2：收到好友進房邀請 ==================== -->
+  <!-- 彈窗 2：收到好友進房邀請 -->
   <div id="modal-invite" class="modal-backdrop hidden">
     <div class="modal-card stack-sm" style="text-align:center;">
       <div style="font-size:38px;">🔔</div>
@@ -980,7 +642,7 @@
     </div>
   </div>
 
-  <!-- ==================== 彈窗 3：台灣四支刀規則速查 ==================== -->
+  <!-- 彈窗 3：規則速查 -->
   <div id="modal-rules" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('modal-rules')">
     <div class="modal-card stack-sm">
       <div class="row-between">
@@ -993,48 +655,21 @@
         <div><strong style="color:#f5c542;">2. 牌型大小順序（由大到小）：</strong><br/>
           ① <strong>🔪 四支刀</strong>（四張同點最大，通殺全場）<br/>
           ② <strong>👑 對子</strong>（A對 &gt; K對 &gt; Q對 &gt; J對 &gt; 10對 &gt; ... &gt; 2對）<br/>
-          ③ <strong>🔥 囉（囉嗦）</strong>：<strong>J+Q、J+K、Q+K</strong> 任兩張不同公仔牌！嚴格大於 9 點半、小於對子。（註：JJ/QQ/KK 是對子；10+J/Q/K 不是囉）<br/>
+          ③ <strong>🔥 囉（囉嗦）</strong>：<strong>J+Q、J+K、Q+K</strong> 任兩張不同公仔牌！嚴格大於 9 點半、小於對子。<br/>
           ④ <strong>點數牌</strong>：A=1、2～9=面值、10=0；單張 J/Q/K 依設定算半點 (0.5) 或 0 點。兩張相加取個位數，9 點半 &gt; 9 點 &gt; ... &gt; 半點 &gt; 0 點（鱉十 💀）。
         </div>
-        <div><strong style="color:#f5c542;">3. 嚴格兩兩雙壓淘汰制（前贏後輸必進延長賽）：</strong><br/>
-          只有當場上存在某位對手 B，同時滿足「B 前墩 ≥ A 前墩」且「B 後墩 ≥ A 後墩」（至少一墩嚴格大於 A），A 才會被淘汰。若你<strong>前墩贏、後墩輸</strong>，互有勝負不會出局，底池保留進入<strong>延長賽</strong>（每輪皆用全新洗好的 52 張牌重發）！
+        <div><strong style="color:#f5c542;">3. 嚴格兩兩雙壓淘汰制：</strong><br/>
+          只有當場上存在某位對手 B，同時滿足「B 前墩 ≥ A 前墩」且「B 後墩 ≥ A 後墩」（至少一墩嚴格大於 A），A 才會被淘汰。若你<strong>前墩贏、後墩輸</strong>，互有勝負不會出局，底池保留進入<strong>延長賽</strong>！
         </div>
       </div>
     </div>
   </div>
 
-  <!-- ==================== 彈窗 4：部署與離線保存說明 ==================== -->
-  <div id="modal-deploy" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('modal-deploy')">
-    <div class="modal-card stack-sm">
-      <div class="row-between">
-        <h3 class="section-title" style="font-size:16px;">📤 部署與讓朋友先開局指南</h3>
-        <button class="btn btn-xs btn-dark" onclick="closeModal('modal-deploy')">✕ 關閉</button>
-      </div>
-      <div style="font-size:13px; color:#e2e8f0; display:flex; flex-direction:column; gap:10px;">
-        <div class="rule-pill-box">
-          只要把這個單一 <strong>sizhidao-p2p.html</strong> 放上免費靜態網站，得到固定網址後釘選在 LINE 群組記事本，<strong>以後任何朋友點進去都能直接「建立新房間」先開局</strong>，完全不需要等你！
-        </div>
-        <div><strong style="color:#f5c542;">方法 A：Netlify Drop（最簡單・免寫程式・30 秒）</strong><br/>
-          1. 下載本頁程式碼並存成 <code>index.html</code>（放進一個資料夾內）。<br/>
-          2. 打開 <strong>app.netlify.com/drop</strong>，直接把整個資料夾拖進去。<br/>
-          3. 立刻獲得永久免費的 <code>https://xxxx.netlify.app</code> 網址！
-        </div>
-        <div><strong style="color:#f5c542;">方法 B：GitHub Pages / Cloudflare Pages</strong><br/>
-          將 <code>index.html</code> 上傳至免費 GitHub Repository，開啟 Pages 功能即可取得專屬固定網址。
-        </div>
-        <div class="grid-2">
-          <button class="btn btn-sm btn-emerald" onclick="copyLobbyBaseUrl()">📌 複製大廳固定網址</button>
-          <button class="btn btn-sm btn-gold" onclick="closeModal('modal-deploy'); openFriendsModal(); toggleFriendBackupBox();">📥 匯出好友設定備份</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== 彈窗 5：P2P 連線診斷面板 ==================== -->
+  <!-- 彈窗 4：連線診斷 -->
   <div id="modal-diag" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('modal-diag')">
     <div class="modal-card stack-sm">
       <div class="row-between">
-        <h3 class="section-title" style="font-size:16px;">🩺 P2P 連線狀態診斷</h3>
+        <h3 class="section-title" style="font-size:16px;">🩺 Firebase 雲端連線診斷</h3>
         <button class="btn btn-xs btn-dark" onclick="closeModal('modal-diag')">✕ 關閉</button>
       </div>
       <div id="diag-content" style="font-size:12.5px; color:#d1fae5; background:rgba(5,21,15,0.88); border-radius:12px; padding:10px; line-height:1.7;"></div>
@@ -1046,51 +681,28 @@
     'use strict';
 
     // =========================================================================
-    // 1. 全域常數與版本化 LocalStorage (v6，自動遷移 v5/v4 + 3 小時牌局自動保存)
+    // 1. Firebase 資料庫設定與全域常數
     // =========================================================================
+    const FIREBASE_DB_URL = '[https://knife-2d064-default-rtdb.firebaseio.com](https://knife-2d064-default-rtdb.firebaseio.com)';
+    let db = null;
+    let fbConnected = false;
+
     const PROFILE_KEY = 'sizhidao_v6_profile';
     const FRIENDS_KEY = 'sizhidao_v6_friends';
     const SESSION_KEY = 'sizhidao_v6_session';
-    const SESSION_MAX_AGE_MS = 3 * 60 * 60 * 1000; // 3 小時
-
-    const ROOM_PREFIX = 'szd6-room-';
-    const USER_PREFIX = 'szd-friend-';
+    const SESSION_MAX_AGE_MS = 3 * 60 * 60 * 1000;
     const MAX_ACTIVE_SEATS = 8;
     const MAX_ROOM_MEMBERS = 16;
 
-    const DEFAULT_RULES = {
-      ante: 100,
-      jqkMode: 'half',      // 'half': 單張 J/Q/K 算半點 (1 half-pt); 'zero': 算 0 點
-      luoCompare: 'tie',    // 'tie': JQ=JK=QK 全部平手; 'rank': QK > JK > JQ
-      arrangeSec: 45,
-      bettingEnabled: true
-    };
-
+    const DEFAULT_RULES = { ante: 100, jqkMode: 'half', luoCompare: 'tie', arrangeSec: 45, bettingEnabled: true };
     const AVATARS = ['😎', '🤠', '🦊', '🐱', '🦁', '🐼', '🐯', '🐸', '👑', '🀄'];
     const BOT_NAMES = ['大甲阿豪', '清水阿財', '外埔小美', '台中刀王', '海線賭神', '沙鹿阿哲', '苑裡小玉'];
     const BOT_QUIPS = ['這把是囉喔🔥', '穩了穩了😎', '快點啦要天亮了⏱️', '救命啊鱉十💀', '雙殺收錢💰', '哈哈哈😂'];
-
-    const SUITS = [
-      { sym: '♠', red: false },
-      { sym: '♥', red: true },
-      { sym: '♦', red: true },
-      { sym: '♣', red: false }
-    ];
-
+    const SUITS = [{ sym: '♠', red: false }, { sym: '♥', red: true }, { sym: '♦', red: true }, { sym: '♣', red: false }];
     const RANKS = [
-      { label: 'A', val: 14 },
-      { label: '2', val: 2 },
-      { label: '3', val: 3 },
-      { label: '4', val: 4 },
-      { label: '5', val: 5 },
-      { label: '6', val: 6 },
-      { label: '7', val: 7 },
-      { label: '8', val: 8 },
-      { label: '9', val: 9 },
-      { label: '10', val: 10 },
-      { label: 'J', val: 11 },
-      { label: 'Q', val: 12 },
-      { label: 'K', val: 13 }
+      { label: 'A', val: 14 }, { label: '2', val: 2 }, { label: '3', val: 3 }, { label: '4', val: 4 },
+      { label: '5', val: 5 }, { label: '6', val: 6 }, { label: '7', val: 7 }, { label: '8', val: 8 },
+      { label: '9', val: 9 }, { label: '10', val: 10 }, { label: 'J', val: 11 }, { label: 'Q', val: 12 }, { label: 'K', val: 13 }
     ];
 
     function genCode(len) {
@@ -1108,25 +720,12 @@
         return (parsed && typeof parsed === 'object') ? parsed : fallback;
       } catch (_) { return fallback; }
     }
+    function safeSetJSON(key, value) { try { if (window.localStorage) localStorage.setItem(key, JSON.stringify(value)); } catch (_) {} }
+    function safeRemoveKey(key) { try { if (window.localStorage) localStorage.removeItem(key); } catch (_) {} }
+    function escapeHtml(str) { return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+    function sanitizeCode(str, maxLen) { return String(str || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, maxLen); }
 
-    function safeSetJSON(key, value) {
-      try { if (window.localStorage) localStorage.setItem(key, JSON.stringify(value)); } catch (_) {}
-    }
-
-    function safeRemoveKey(key) {
-      try { if (window.localStorage) localStorage.removeItem(key); } catch (_) {}
-    }
-
-    function escapeHtml(str) {
-      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-    }
-
-    function sanitizeCode(str, maxLen) {
-      return String(str || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, maxLen);
-    }
-
-    // 自動遷移 v6 <- v5 <- v4 個人資料與好友名單
-    let profile = safeGetJSON(PROFILE_KEY, null) || safeGetJSON('sizhidao_v5_profile', null) || safeGetJSON('sizhidao_v4_profile', null);
+    let profile = safeGetJSON(PROFILE_KEY, null) || safeGetJSON('sizhidao_v5_profile', null);
     if (!profile || !profile.friendCode || !profile.playerId) {
       profile = {
         playerId: 'P_' + genCode(8),
@@ -1141,31 +740,21 @@
     if (typeof profile.voiceOn !== 'boolean') profile.voiceOn = true;
     safeSetJSON(PROFILE_KEY, profile);
 
-    let friendsList = safeGetJSON(FRIENDS_KEY, null) || safeGetJSON('sizhidao_v5_friends', null) || safeGetJSON('sizhidao_v4_friends', []);
+    let friendsList = safeGetJSON(FRIENDS_KEY, []);
     if (!Array.isArray(friendsList)) friendsList = [];
-    friendsList = friendsList
-      .filter(f => f && typeof f.code === 'string' && f.code.length >= 4)
-      .map(f => ({
-        code: sanitizeCode(f.code, 6),
-        name: String(f.name || '牌友').slice(0, 12),
-        avatar: String(f.avatar || '😎').slice(0, 4),
-        online: false,
-        roomCode: ''
-      }));
+    friendsList = friendsList.filter(f => f && typeof f.code === 'string' && f.code.length >= 4).map(f => ({
+      code: sanitizeCode(f.code, 6), name: String(f.name || '牌友').slice(0, 12), avatar: String(f.avatar || '😎').slice(0, 4), online: false, roomCode: ''
+    }));
     safeSetJSON(FRIENDS_KEY, friendsList.map(f => ({ code: f.code, name: f.name, avatar: f.avatar })));
 
     // =========================================================================
-    // 2. Web Audio API 合成音效引擎 + 台灣中文語音播報（含防洗頻節流）
+    // 2. 音效與語音引擎
     // =========================================================================
     const SoundEngine = {
-      ctx: null,
-      lastSpeakAt: 0,
+      ctx: null, lastSpeakAt: 0,
       unlock() {
         try {
-          if (!this.ctx) {
-            const AC = window.AudioContext || window.webkitAudioContext;
-            if (AC) this.ctx = new AC();
-          }
+          if (!this.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) this.ctx = new AC(); }
           if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
         } catch (_) {}
       },
@@ -1177,16 +766,13 @@
           const t0 = this.ctx.currentTime + delay;
           const osc = this.ctx.createOscillator();
           const gain = this.ctx.createGain();
-          osc.type = type;
-          osc.frequency.setValueAtTime(freq, t0);
+          osc.type = type; osc.frequency.setValueAtTime(freq, t0);
           if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(40, slideTo), t0 + dur);
           gain.gain.setValueAtTime(0.001, t0);
           gain.gain.linearRampToValueAtTime(gainVal, t0 + 0.012);
           gain.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
-          osc.connect(gain);
-          gain.connect(this.ctx.destination);
-          osc.start(t0);
-          osc.stop(t0 + dur + 0.02);
+          osc.connect(gain); gain.connect(this.ctx.destination);
+          osc.start(t0); osc.stop(t0 + dur + 0.02);
         } catch (_) {}
       },
       playClick() { this.tone(640, 0.055, 'triangle', 0.1); },
@@ -1198,10 +784,8 @@
       playDoorbell() { this.tone(784, 0.22, 'sine', 0.18, 0); this.tone(659, 0.35, 'sine', 0.18, 0.22); },
       playLuoGong() { this.tone(587, 0.36, 'triangle', 0.18, 0, 523); this.tone(1174, 0.28, 'sine', 0.14, 0.02, 1318); },
       playFourKnife() {
-        this.tone(110, 0.5, 'sawtooth', 0.22, 0, 55);
-        this.tone(220, 0.42, 'square', 0.14, 0.04, 110);
-        this.tone(880, 0.26, 'triangle', 0.16, 0.08, 1320);
-        this.tone(1320, 0.35, 'sine', 0.16, 0.22);
+        this.tone(110, 0.5, 'sawtooth', 0.22, 0, 55); this.tone(220, 0.42, 'square', 0.14, 0.04, 110);
+        this.tone(880, 0.26, 'triangle', 0.16, 0.08, 1320); this.tone(1320, 0.35, 'sine', 0.16, 0.22);
       },
       playBust() { this.tone(390, 0.18, 'sawtooth', 0.12, 0, 260); this.tone(260, 0.28, 'sawtooth', 0.12, 0.16, 130); },
       playHurry() { this.tone(980, 0.09, 'square', 0.1, 0); this.tone(980, 0.09, 'square', 0.1, 0.13); this.tone(1180, 0.12, 'square', 0.1, 0.26); },
@@ -1228,8 +812,7 @@
           if (!clean) return;
           window.speechSynthesis.cancel();
           const u = new SpeechSynthesisUtterance(clean);
-          u.lang = 'zh-TW';
-          u.rate = 1.08;
+          u.lang = 'zh-TW'; u.rate = 1.08;
           const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
           const twVoice = voices.find(v => /zh-TW|zh_TW/i.test(v.lang)) || voices.find(v => /^zh/i.test(v.lang));
           if (twVoice) u.voice = twVoice;
@@ -1237,25 +820,15 @@
         } catch (_) {}
       }
     };
-
-    ['pointerdown', 'touchstart', 'click'].forEach(evt => {
-      window.addEventListener(evt, () => SoundEngine.unlock(), { passive: true, once: true });
-    });
+    ['pointerdown', 'touchstart', 'click'].forEach(evt => window.addEventListener(evt, () => SoundEngine.unlock(), { passive: true, once: true }));
 
     // =========================================================================
-    // 3. 100% 精準台灣四支刀牌型演算法（整數半點制，零浮點誤差）
+    // 3. 四支刀牌型演算法
     // =========================================================================
     function createShuffledDeck() {
       const deck = [];
-      for (const s of SUITS) {
-        for (const r of RANKS) {
-          deck.push({ id: `${r.label}${s.sym}`, rank: r.label, val: r.val, suit: s.sym, red: s.red });
-        }
-      }
-      for (let i = deck.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [deck[i], deck[j]] = [deck[j], deck[i]];
-      }
+      for (const s of SUITS) for (const r of RANKS) deck.push({ id: `${r.label}${s.sym}`, rank: r.label, val: r.val, suit: s.sym, red: s.red });
+      for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
       return deck;
     }
 
@@ -1265,16 +838,12 @@
       return DEFAULT_RULES;
     }
 
-    // 四支刀判定：四張同點最大（A=14 > K=13 > ... > 2）
     function evalFourKnife(cards) {
       if (!cards || cards.length !== 4) return null;
-      if (cards.every(c => c.val === cards[0].val)) {
-        return { isFourKnife: true, rankVal: cards[0].val, label: `🔪 四支刀 (${cards[0].rank})` };
-      }
+      if (cards.every(c => c.val === cards[0].val)) return { isFourKnife: true, rankVal: cards[0].val, label: `🔪 四支刀 (${cards[0].rank})` };
       return null;
     }
 
-    // 單張點數（以「半點」為整數單位：A=2, 2..9=val*2, 10=0, J/Q/K=1或0）
     function cardHalfPoints(card, rules) {
       if (card.val === 14) return 2;
       if (card.val >= 2 && card.val <= 9) return card.val * 2;
@@ -1282,43 +851,25 @@
       return rules.jqkMode === 'half' ? 1 : 0;
     }
 
-    // 兩張牌（一墩）牌型評估：
-    // category 3: 對子 (A=14 > K=13 > Q=12 > J=11 > 10 > ... > 2)
-    // category 2: 囉 (Strictly two DIFFERENT face cards from {J, Q, K})
-    // category 1: 點數 ((v1 + v2) % 20，0=鱉十, 1=半點, ..., 18=9點, 19=9點半)
     function evaluateTwoCards(c1, c2, rules = getActiveRules()) {
       if (!c1 || !c2) return { category: -1, score: -1, label: '--', badgeCls: 'tag-green' };
+      if (c1.val === c2.val) return { category: 3, score: c1.val, label: `${c1.rank}對 👑`, badgeCls: 'tag-gold' };
 
-      // Category 3: 對子
-      if (c1.val === c2.val) {
-        return { category: 3, score: c1.val, label: `${c1.rank}對 👑`, badgeCls: 'tag-gold' };
-      }
-
-      // Category 2: 囉（嚴格限制兩張不同公仔牌 J/Q/K；10 不是公仔牌）
       const isFace1 = c1.val >= 11 && c1.val <= 13;
       const isFace2 = c2.val >= 11 && c2.val <= 13;
       if (isFace1 && isFace2 && c1.val !== c2.val) {
-        const hi = Math.max(c1.val, c2.val);
-        const lo = Math.min(c1.val, c2.val);
+        const hi = Math.max(c1.val, c2.val), lo = Math.min(c1.val, c2.val);
         const pairText = (hi === 13 && lo === 12) ? 'QK' : (hi === 13 && lo === 11) ? 'JK' : 'JQ';
         const luoScore = rules.luoCompare === 'rank' ? (hi * 20 + lo) : 100;
-        return {
-          category: 2,
-          score: luoScore,
-          label: rules.luoCompare === 'rank' ? `囉(${pairText}) 🔥` : '囉 🔥',
-          badgeCls: 'tag-luo'
-        };
+        return { category: 2, score: luoScore, label: rules.luoCompare === 'rank' ? `囉(${pairText}) 🔥` : '囉 🔥', badgeCls: 'tag-luo' };
       }
 
-      // Category 1: 點數（整數半點制 % 20）
       const halfPts = (cardHalfPoints(c1, rules) + cardHalfPoints(c2, rules)) % 20;
-      let label = '';
-      let badgeCls = 'tag-green';
+      let label = '', badgeCls = 'tag-green';
       if (halfPts === 0) { label = '鱉十 💀'; badgeCls = 'tag-red'; }
-      else if (halfPts === 1) { label = '半點'; }
-      else if (halfPts % 2 === 1) { label = `${Math.floor(halfPts / 2)}點半`; }
-      else { label = `${halfPts / 2}點`; }
-
+      else if (halfPts === 1) label = '半點';
+      else if (halfPts % 2 === 1) label = `${Math.floor(halfPts / 2)}點半`;
+      else label = `${halfPts / 2}點`;
       return { category: 1, score: halfPts, label, badgeCls };
     }
 
@@ -1328,47 +879,27 @@
       return 0;
     }
 
-    // 智慧配牌：挑出合法不倒水且綜合實力最強的分墩
     function findBestSplit(cards, rules = getActiveRules()) {
       if (!cards || cards.length !== 4) return { front: [], back: [] };
-      const combos = [
-        [[cards[0], cards[1]], [cards[2], cards[3]]],
-        [[cards[0], cards[2]], [cards[1], cards[3]]],
-        [[cards[0], cards[3]], [cards[1], cards[2]]]
-      ];
-      let best = null;
-      let bestMetric = -1;
+      const combos = [[[cards[0], cards[1]], [cards[2], cards[3]]], [[cards[0], cards[2]], [cards[1], cards[3]]], [[cards[0], cards[3]], [cards[1], cards[2]]]];
+      let best = null, bestMetric = -1;
       for (const [p1, p2] of combos) {
-        const e1 = evaluateTwoCards(p1[0], p1[1], rules);
-        const e2 = evaluateTwoCards(p2[0], p2[1], rules);
+        const e1 = evaluateTwoCards(p1[0], p1[1], rules), e2 = evaluateTwoCards(p2[0], p2[1], rules);
         let front = p1, back = p2, eF = e1, eB = e2;
-        if (compareTwoCards(e1, e2) > 0) {
-          front = p2; back = p1; eF = e2; eB = e1;
-        }
+        if (compareTwoCards(e1, e2) > 0) { front = p2; back = p1; eF = e2; eB = e1; }
         const rankVal = (e) => (e.category === 3 ? 300 + e.score : e.category === 2 ? 200 + (e.score / 10) : e.score * 5);
         const metric = rankVal(eB) * 1.15 + rankVal(eF) * 1.05;
-        if (metric > bestMetric) {
-          bestMetric = metric;
-          best = { front, back };
-        }
+        if (metric > bestMetric) { bestMetric = metric; best = { front, back }; }
       }
       return best || { front: [cards[0], cards[1]], back: [cards[2], cards[3]] };
     }
 
     // =========================================================================
-    // 4. P2P 連線架構狀態與自動 Session 保存／恢復機制
+    // 4. Firebase 雲端連線管理與 Session 保存
     // =========================================================================
-    let roomPeer = null;
-    let socialPeer = null;
     let isHost = false;
     let currentRoomCode = '';
-    let hostConn = null;
-    const playerConns = new Map();
-    const peerToPlayerId = new Map();
-
     let lastConnError = '';
-    let heartbeatTimer = null;
-    let joinTimeoutTimer = null;
     let arrangeTimeoutTimer = null;
     let arrangeCountdownInterval = null;
     let lastTickSec = -1;
@@ -1376,16 +907,9 @@
     let pendingInvite = null;
     let chatCollapsed = false;
 
-    const PEER_CONFIG = {
-      debug: 0,
-      config: {
-        iceServers: [
-          { urls: 'stun:stun.l.google.com:19302' },
-          { urls: 'stun:stun1.l.google.com:19302' },
-          { urls: 'stun:stun2.l.google.com:19302' }
-        ]
-      }
-    };
+    let roomListeners = [];
+    let inviteListenerRef = null;
+    let joinedAtTs = 0;
 
     let hostState = null;
     let viewState = null;
@@ -1394,39 +918,112 @@
     function isSpectatorRole(p) { return !!(p && (p.status === 'waiting' || p.status === 'spectator')); }
     function countSeatedPlayers(players) { return (players || []).filter(p => !isSpectatorRole(p)).length; }
 
-    // 每次狀態變更即自動保存 Session（支援跳出／重整後一鍵回到牌桌）
-    function persistSession() {
-      if (!currentRoomCode) return;
-      if (isHost && hostState) {
-        safeSetJSON(SESSION_KEY, {
-          role: 'host',
-          roomCode: currentRoomCode,
-          hostState: hostState,
-          timestamp: Date.now()
+    function normalizeState(st) {
+      if (!st || typeof st !== 'object') return null;
+      const players = Array.isArray(st.players) ? st.players : Object.values(st.players || {});
+      st.players = players.map(p => ({
+        ...p,
+        cards: Array.isArray(p.cards) ? p.cards : [],
+        front: Array.isArray(p.front) ? p.front : [],
+        back: Array.isArray(p.back) ? p.back : []
+      }));
+      st.rules = { ...DEFAULT_RULES, ...(st.rules || {}) };
+      return st;
+    }
+
+    function initFirebase() {
+      if (typeof firebase === 'undefined') {
+        setConnIndicator('offline', '單機模式', 'Firebase SDK 尚未載入');
+        return;
+      }
+      try {
+        if (!firebase.apps.length) firebase.initializeApp({ databaseURL: FIREBASE_DB_URL });
+        db = firebase.database();
+
+        db.ref('.info/connected').on('value', snap => {
+          fbConnected = !!snap.val();
+          const tag = document.getElementById('social-status-tag');
+          if (fbConnected) {
+            lastConnError = '';
+            tag.textContent = '🟢 雲端通道在線';
+            tag.className = 'tag tag-green';
+            setConnIndicator('online', currentRoomCode ? `雲端同步 ${currentRoomCode}` : '雲端已就緒');
+            publishUserPresence();
+          } else {
+            tag.textContent = '🟡 雲端重連中';
+            tag.className = 'tag tag-gold';
+            setConnIndicator('connecting', '雲端連線中...');
+          }
         });
-      } else if (!isHost) {
-        safeSetJSON(SESSION_KEY, {
-          role: 'guest',
-          roomCode: currentRoomCode,
-          playerId: profile.playerId,
-          nickname: profile.name,
-          avatar: profile.avatar,
-          timestamp: Date.now()
-        });
+
+        listenIncomingInvites();
+      } catch (e) {
+        setConnIndicator('offline', 'Firebase 初始化失敗', String(e));
       }
     }
 
-    function clearSavedSession() {
-      safeRemoveKey(SESSION_KEY);
-      checkAndRenderRecoveryCard();
+    function publishUserPresence() {
+      if (!db || !fbConnected) return;
+      const ref = db.ref(`users/${profile.friendCode}/status`);
+      ref.onDisconnect().update({ online: false, lastSeen: Date.now() });
+      ref.set({
+        code: profile.friendCode,
+        name: profile.name,
+        avatar: profile.avatar,
+        roomCode: currentRoomCode || '',
+        online: true,
+        lastSeen: Date.now()
+      }).catch(() => {});
     }
+
+    function listenIncomingInvites() {
+      if (!db) return;
+      if (inviteListenerRef) inviteListenerRef.off();
+      inviteListenerRef = db.ref(`users/${profile.friendCode}/invites`);
+      inviteListenerRef.on('child_added', snap => {
+        const msg = snap.val();
+        snap.ref.remove().catch(() => {});
+        if (!msg || !msg.roomCode) return;
+        if (Date.now() - (msg.ts || 0) > 120000) return;
+        pendingInvite = {
+          roomCode: sanitizeCode(msg.roomCode, 6),
+          fromName: String(msg.fromName || '牌友').slice(0, 12),
+          fromAvatar: String(msg.fromAvatar || '😎')
+        };
+        document.getElementById('invite-modal-desc').textContent =
+          `${pendingInvite.fromAvatar} ${pendingInvite.fromName} 邀請你加入房間【${pendingInvite.roomCode}】`;
+        openModal('modal-invite');
+        SoundEngine.playDoorbell();
+        SoundEngine.speak(`${pendingInvite.fromName}邀請你加入四支刀牌桌`, true);
+      });
+    }
+
+    function clearRoomListeners() {
+      roomListeners.forEach(({ ref, event, fn }) => { try { ref.off(event, fn); } catch (_) {} });
+      roomListeners = [];
+    }
+
+    function addRoomListener(ref, event, fn) {
+      ref.on(event, fn);
+      roomListeners.push({ ref, event, fn });
+    }
+
+    function persistSession() {
+      if (!currentRoomCode) return;
+      if (isHost && hostState) {
+        safeSetJSON(SESSION_KEY, { role: 'host', roomCode: currentRoomCode, hostState, timestamp: Date.now() });
+      } else if (!isHost) {
+        safeSetJSON(SESSION_KEY, { role: 'guest', roomCode: currentRoomCode, playerId: profile.playerId, timestamp: Date.now() });
+      }
+    }
+
+    function clearSavedSession() { safeRemoveKey(SESSION_KEY); checkAndRenderRecoveryCard(); }
 
     function checkAndRenderRecoveryCard() {
       const card = document.getElementById('session-recovery-card');
       const saved = safeGetJSON(SESSION_KEY, null);
       if (!saved || !saved.roomCode || !saved.timestamp || (Date.now() - saved.timestamp) > SESSION_MAX_AGE_MS || currentRoomCode) {
-        card.classList.add('hidden');
-        return;
+        card.classList.add('hidden'); return;
       }
       card.classList.remove('hidden');
       document.getElementById('recovery-title').textContent = `🔄 偵測到進行中的牌局（房號 ${saved.roomCode}）`;
@@ -1440,22 +1037,14 @@
       const saved = safeGetJSON(SESSION_KEY, null);
       if (!saved || !saved.roomCode) return clearSavedSession();
       SoundEngine.playClick();
-
       if (saved.role === 'host' && saved.hostState) {
         isHost = true;
         currentRoomCode = saved.roomCode;
-        hostState = saved.hostState;
-        playerConns.clear();
-        peerToPlayerId.clear();
-        // 恢復時先將其他真人標記為暫離，待他們重連自動恢復在線
-        hostState.players.forEach(p => {
-          if (!p.isBot && p.id !== profile.playerId) p.connState = 'away';
-        });
-        viewState = sanitizeStateForPlayer(profile.playerId);
-        renderAll();
+        hostState = normalizeState(saved.hostState);
+        attachHostListeners(currentRoomCode);
+        broadcastState();
+        publishUserPresence();
         requestWakeLock();
-        startHostPeer(currentRoomCode);
-        startHeartbeat();
         showToast(`⚡ 已無縫恢復房號【${currentRoomCode}】的牌局！`, 'success');
       } else {
         document.getElementById('input-room-code').value = saved.roomCode;
@@ -1463,30 +1052,14 @@
       }
     }
 
-    function discardSavedSession() {
-      SoundEngine.playClick();
-      clearSavedSession();
-      showToast('已清除舊局存檔', 'info');
-    }
-
-    async function requestWakeLock() {
-      try {
-        if ('wakeLock' in navigator && document.visibilityState === 'visible') {
-          wakeLockSentinel = await navigator.wakeLock.request('screen');
-        }
-      } catch (_) {}
-    }
-
-    function releaseWakeLock() {
-      try { if (wakeLockSentinel) { wakeLockSentinel.release(); wakeLockSentinel = null; } } catch (_) {}
-    }
+    function discardSavedSession() { SoundEngine.playClick(); clearSavedSession(); showToast('已清除舊局存檔', 'info'); }
+    async function requestWakeLock() { try { if ('wakeLock' in navigator && document.visibilityState === 'visible') wakeLockSentinel = await navigator.wakeLock.request('screen'); } catch (_) {} }
+    function releaseWakeLock() { try { if (wakeLockSentinel) { wakeLockSentinel.release(); wakeLockSentinel = null; } } catch (_) {} }
 
     function setConnIndicator(state, label, errDetail = '') {
       if (errDetail) lastConnError = errDetail;
-      const dot = document.getElementById('conn-dot');
-      const txt = document.getElementById('conn-label');
-      dot.className = 'status-dot ' + (state === 'online' ? 'dot-green' : state === 'connecting' ? 'dot-yellow' : 'dot-red');
-      txt.textContent = label;
+      document.getElementById('conn-dot').className = 'status-dot ' + (state === 'online' ? 'dot-green' : state === 'connecting' ? 'dot-yellow' : 'dot-red');
+      document.getElementById('conn-label').textContent = label;
     }
 
     function showJoinError(msg) {
@@ -1496,66 +1069,8 @@
     }
 
     // =========================================================================
-    // 5. 免伺服器 P2P 好友通道（szd-friend-XXXXXX）
+    // 5. 雲端好友系統
     // =========================================================================
-    function initSocialPeer() {
-      const tag = document.getElementById('social-status-tag');
-      if (typeof Peer === 'undefined') {
-        tag.textContent = '離線（單機可用）';
-        tag.className = 'tag tag-red';
-        if (!currentRoomCode) setConnIndicator('offline', '單機模式', 'PeerJS 尚未載入');
-        return;
-      }
-      if (socialPeer && !socialPeer.destroyed) {
-        if (socialPeer.disconnected) { try { socialPeer.reconnect(); } catch (_) {} }
-        return;
-      }
-
-      tag.textContent = '好友通道連線中...';
-      tag.className = 'tag tag-gold';
-      if (!currentRoomCode) setConnIndicator('connecting', '連線配對中');
-
-      try { socialPeer = new Peer(USER_PREFIX + profile.friendCode, PEER_CONFIG); }
-      catch (_) { tag.textContent = '好友通道失敗'; tag.className = 'tag tag-red'; return; }
-
-      socialPeer.on('open', () => {
-        tag.textContent = '🟢 好友通道在線';
-        tag.className = 'tag tag-green';
-        if (!currentRoomCode) setConnIndicator('online', '配對已就緒');
-      });
-      socialPeer.on('connection', conn => conn.on('data', msg => handleSocialIncoming(conn, msg)));
-      socialPeer.on('disconnected', () => {
-        tag.textContent = '好友通道重連中';
-        tag.className = 'tag tag-gold';
-        if (!currentRoomCode) setConnIndicator('connecting', '斷線重連中');
-      });
-      socialPeer.on('error', err => {
-        const type = err && err.type ? err.type : 'unknown';
-        tag.textContent = type === 'unavailable-id' ? '已在另個分頁開啟' : '好友通道離線';
-        tag.className = type === 'unavailable-id' ? 'tag tag-gold' : 'tag tag-red';
-      });
-    }
-
-    function handleSocialIncoming(conn, msg) {
-      if (!msg || typeof msg !== 'object') return;
-      if (msg.type === 'PING_STATUS') {
-        try { conn.send({ type: 'PONG_STATUS', code: profile.friendCode, name: profile.name, avatar: profile.avatar, roomCode: currentRoomCode || '' }); } catch (_) {}
-        return;
-      }
-      if (msg.type === 'ROOM_INVITE' && msg.roomCode) {
-        pendingInvite = {
-          roomCode: sanitizeCode(msg.roomCode, 6),
-          fromName: String(msg.fromName || '牌友').slice(0, 12),
-          fromAvatar: String(msg.fromAvatar || '😎')
-        };
-        document.getElementById('invite-modal-desc').textContent =
-          `${pendingInvite.fromAvatar} ${pendingInvite.fromName} 邀請你加入房間【${pendingInvite.roomCode}】`;
-        openModal('modal-invite');
-        SoundEngine.playDoorbell();
-        SoundEngine.speak(`${pendingInvite.fromName}邀請你加入四支刀牌桌`, true);
-      }
-    }
-
     function saveFriends() {
       safeSetJSON(FRIENDS_KEY, friendsList.map(f => ({ code: f.code, name: f.name, avatar: f.avatar })));
       renderFriendsList();
@@ -1569,85 +1084,53 @@
       if (exist) {
         if (name) exist.name = String(name).slice(0, 12);
         if (avatar) exist.avatar = String(avatar).slice(0, 4);
-        saveFriends();
-        return showToast(`已更新好友 ${exist.name}`, 'info');
+        saveFriends(); return showToast(`已更新好友 ${exist.name}`, 'info');
       }
       friendsList.unshift({ code: clean, name: String(name || '牌友 ' + clean).slice(0, 12), avatar: String(avatar || '😎'), online: false, roomCode: '' });
-      saveFriends();
-      SoundEngine.playChatPop();
-      showToast(`✅ 已新增好友：${name || clean}`, 'success');
+      saveFriends(); SoundEngine.playChatPop(); showToast(`✅ 已新增好友：${name || clean}`, 'success');
     }
 
     function addFriendFromTable(playerId) {
       if (!viewState) return;
       const p = viewState.players.find(x => x.id === playerId);
       if (!p || p.isBot || !p.friendCode) return;
-      addFriendRecord(p.friendCode, p.name, p.avatar);
-      renderAll();
+      addFriendRecord(p.friendCode, p.name, p.avatar); renderAll();
     }
 
     function addFriendByCode() {
       const inp = document.getElementById('input-add-friend-code');
       const code = sanitizeCode(inp.value, 6);
       if (code.length !== 6) return showToast('請輸入完整的 6 碼好友碼', 'error');
-      addFriendRecord(code, '牌友 ' + code, '😎');
-      inp.value = '';
-      refreshFriendsOnline();
+      addFriendRecord(code, '牌友 ' + code, '😎'); inp.value = ''; refreshFriendsOnline();
     }
 
-    function removeFriend(code) {
-      friendsList = friendsList.filter(f => f.code !== code);
-      saveFriends();
-      showToast('已移除該好友', 'info');
-    }
+    function removeFriend(code) { friendsList = friendsList.filter(f => f.code !== code); saveFriends(); showToast('已移除該好友', 'info'); }
 
     function refreshFriendsOnline() {
-      if (!socialPeer || socialPeer.destroyed || !socialPeer.open) {
-        initSocialPeer();
-        showToast('正在嘗試連線好友通道...', 'info');
-        return;
-      }
-      if (friendsList.length === 0) return showToast('目前還沒有好友，可先輸入 6 碼好友碼加入', 'info');
-
+      if (!db || !fbConnected) return showToast('雲端尚未連線，請稍候再試', 'info');
+      if (friendsList.length === 0) return;
       SoundEngine.playClick();
-      friendsList.forEach(f => { f.online = false; f.roomCode = ''; });
-      renderFriendsList();
-
-      friendsList.forEach(friend => {
-        try {
-          const c = socialPeer.connect(USER_PREFIX + friend.code, { reliable: true });
-          const timer = setTimeout(() => { try { c.close(); } catch (_) {} }, 4500);
-          c.on('open', () => { try { c.send({ type: 'PING_STATUS' }); } catch (_) {} });
-          c.on('data', resp => {
-            if (resp && resp.type === 'PONG_STATUS') {
-              clearTimeout(timer);
-              friend.online = true;
-              friend.roomCode = sanitizeCode(resp.roomCode || '', 6);
-              if (resp.name) friend.name = String(resp.name).slice(0, 12);
-              if (resp.avatar) friend.avatar = String(resp.avatar).slice(0, 4);
-              saveFriends();
-              setTimeout(() => { try { c.close(); } catch (_) {} }, 300);
-            }
-          });
-          c.on('error', () => clearTimeout(timer));
-        } catch (_) {}
-      });
-      showToast('🔄 正在偵測好友在線狀態...', 'info');
+      Promise.all(friendsList.map(f =>
+        db.ref(`users/${f.code}/status`).once('value').then(snap => {
+          const val = snap.val();
+          if (val && val.online) {
+            f.online = true;
+            f.roomCode = sanitizeCode(val.roomCode || '', 6);
+            if (val.name) f.name = String(val.name).slice(0, 12);
+            if (val.avatar) f.avatar = String(val.avatar).slice(0, 4);
+          } else { f.online = false; f.roomCode = ''; }
+        }).catch(() => { f.online = false; })
+      )).then(() => saveFriends());
     }
 
     function inviteFriendToRoom(code) {
       if (!currentRoomCode) return showToast('請先建立或加入一個房間，才能邀請好友！', 'error');
-      if (!socialPeer || !socialPeer.open) return showToast('好友通道未連線，改用「💬 LINE 揪團」吧！', 'error');
+      if (!db || !fbConnected) return showToast('雲端未連線，改用「💬 LINE 揪團」吧！', 'error');
       SoundEngine.playClick();
-      try {
-        const c = socialPeer.connect(USER_PREFIX + code, { reliable: true });
-        c.on('open', () => {
-          c.send({ type: 'ROOM_INVITE', roomCode: currentRoomCode, fromName: profile.name, fromAvatar: profile.avatar });
-          showToast('📨 已送出即時進房邀請！', 'success');
-          setTimeout(() => { try { c.close(); } catch (_) {} }, 800);
-        });
-        c.on('error', () => showToast('對方暫時離線，建議按「💬 LINE 揪團」', 'error'));
-      } catch (_) { showToast('送出邀請失敗，請改用 LINE 揪團', 'error'); }
+      db.ref(`users/${code}/invites`).push({
+        roomCode: currentRoomCode, fromName: profile.name, fromAvatar: profile.avatar, ts: Date.now()
+      }).then(() => showToast('📨 已送出即時進房邀請！', 'success'))
+        .catch(() => showToast('送出邀請失敗，請改用 LINE 揪團', 'error'));
     }
 
     function followFriendRoom(roomCode) {
@@ -1674,15 +1157,13 @@
         : `${friendName} 來打一場線上四支刀吧！\n${link}`;
       copyTextFallback(text);
       showToast('已複製揪團訊息，正在嘗試開啟 LINE...', 'success');
-      try { window.open('https://line.me/R/msg/text/?' + encodeURIComponent(text), '_blank'); } catch (_) {}
+      try { window.open('[https://line.me/R/msg/text/](https://line.me/R/msg/text/)?' + encodeURIComponent(text), '_blank'); } catch (_) {}
     }
 
     function renderFriendsList() {
       const onlineCount = friendsList.filter(f => f.online).length;
       const badge = document.getElementById('friend-online-badge');
-      badge.textContent = onlineCount;
-      badge.classList.toggle('hidden', onlineCount === 0);
-
+      badge.textContent = onlineCount; badge.classList.toggle('hidden', onlineCount === 0);
       document.getElementById('friends-count').textContent = friendsList.length;
       document.getElementById('modal-my-friend-code').textContent = profile.friendCode;
 
@@ -1691,7 +1172,6 @@
         wrap.innerHTML = `<div class="muted" style="text-align:center; padding:14px;">還沒有好友，可輸入 6 碼好友碼、分享名片連結，或在牌桌上按「+友」加入！</div>`;
         return;
       }
-
       wrap.innerHTML = friendsList.map(f => {
         const statusHtml = f.online
           ? (f.roomCode ? `<span class="tag tag-gold">🟢 牌桌 ${f.roomCode} 中</span>` : `<span class="tag tag-green">🟢 在線</span>`)
@@ -1701,7 +1181,6 @@
              ${f.roomCode && f.roomCode !== currentRoomCode ? `<button class="btn btn-xs btn-emerald" onclick="followFriendRoom('${f.roomCode}')">⚡ 跟房</button>` : ''}
              <button class="btn btn-xs btn-dark" onclick="lineNudgeFriend('${escapeHtml(f.name)}')">💬</button>`
           : `<button class="btn btn-xs btn-dark" onclick="lineNudgeFriend('${escapeHtml(f.name)}')">💬 LINE 揪團</button>`;
-
         return `
           <div class="friend-row">
             <div class="row" style="min-width:0;">
@@ -1722,20 +1201,15 @@
     }
 
     function toggleFriendBackupBox() { document.getElementById('friend-backup-box').classList.toggle('hidden'); }
-
     function exportFriendsJson() {
       const json = JSON.stringify(friendsList.map(f => ({ code: f.code, name: f.name, avatar: f.avatar })));
-      document.getElementById('input-friends-json').value = json;
-      copyTextFallback(json);
-      showToast('📋 已複製好友備份 JSON', 'success');
+      document.getElementById('input-friends-json').value = json; copyTextFallback(json); showToast('📋 已複製好友備份 JSON', 'success');
     }
-
     function importFriendsJson() {
       const raw = document.getElementById('input-friends-json').value.trim();
       if (!raw) return showToast('請先貼上備份 JSON 內容', 'error');
       try {
-        const arr = JSON.parse(raw);
-        if (!Array.isArray(arr)) throw new Error();
+        const arr = JSON.parse(raw); if (!Array.isArray(arr)) throw new Error();
         let added = 0;
         arr.forEach(item => {
           const c = sanitizeCode(item && item.code, 6);
@@ -1744,96 +1218,72 @@
             added++;
           }
         });
-        saveFriends();
-        showToast(`✅ 成功匯入 ${added} 位新好友`, 'success');
+        saveFriends(); showToast(`✅ 成功匯入 ${added} 位新好友`, 'success');
       } catch (_) { showToast('JSON 格式有誤，請確認內容完整', 'error'); }
     }
 
     // =========================================================================
-    // 6. 建立房間、加入房間、無縫重連（切回前景絕不踢出牌桌）
+    // 6. 建立房間、加入房間、雲端監聽
     // =========================================================================
     function createRoom() {
       SoundEngine.playClick();
       showJoinError('');
+      clearRoomListeners();
+
       isHost = true;
       currentRoomCode = genCode(4);
-      playerConns.clear();
-      peerToPlayerId.clear();
+      joinedAtTs = Date.now();
 
       hostState = {
         phase: 'lobby',
         rules: { ...DEFAULT_RULES },
-        pot: 0,
-        overtimeRound: 0,
-        dealerIdx: 0,
-        currentTurnId: null,
-        currentBet: 0,
-        showdownSummary: null,
-        arrangeDeadline: 0,
+        pot: 0, overtimeRound: 0, dealerIdx: 0,
+        currentTurnId: null, currentBet: 0, showdownSummary: null, arrangeDeadline: 0,
         players: [{
-          id: profile.playerId,
-          friendCode: profile.friendCode,
-          name: profile.name,
-          avatar: profile.avatar,
-          isBot: false,
-          connState: 'online',
-          chips: 1000,
-          status: 'active',
-          cards: [], front: [], back: [],
-          arranged: false, bet: 0, acted: false, boughtIn: false,
+          id: profile.playerId, friendCode: profile.friendCode, name: profile.name, avatar: profile.avatar,
+          isBot: false, connState: 'online', chips: 1000, status: 'active',
+          cards: [], front: [], back: [], arranged: false, bet: 0, acted: false, boughtIn: false,
           verdictType: '', verdictText: ''
         }]
       };
 
-      viewState = sanitizeStateForPlayer(profile.playerId);
-      persistSession();
-      switchView('lobby');
-      renderAll();
+      if (db) {
+        db.ref(`rooms/${currentRoomCode}`).set({
+          meta: { hostId: profile.playerId, createdAt: Date.now() }
+        }).catch(e => { lastConnError = String(e); });
+        attachHostListeners(currentRoomCode);
+      }
+
+      broadcastState();
+      publishUserPresence();
       requestWakeLock();
-      startHostPeer(currentRoomCode);
-      startHeartbeat();
-      showToast(`房間【${currentRoomCode}】已建立！可先點「🤖 新增電腦玩家」試打`, 'success');
+      setConnIndicator(fbConnected ? 'online' : 'connecting', fbConnected ? `雲端同步 ${currentRoomCode}` : '單機/連線中');
+      showToast(`房間【${currentRoomCode}】已建立！可點「🤖 新增電腦玩家」試打`, 'success');
     }
 
-    function startHostPeer(code) {
-      if (typeof Peer === 'undefined') {
-        setConnIndicator('offline', '單機模式 (無網路)', 'PeerJS 未載入，僅支援單機電腦對戰');
-        return;
-      }
-      if (roomPeer) { try { roomPeer.destroy(); } catch (_) {} roomPeer = null; }
+    function attachHostListeners(code) {
+      clearRoomListeners();
+      if (!db) return;
 
-      setConnIndicator('connecting', '房間上線中...');
-      try { roomPeer = new Peer(ROOM_PREFIX + code, PEER_CONFIG); }
-      catch (e) { setConnIndicator('offline', '建立連線失敗', String(e)); return; }
+      const actionsRef = db.ref(`rooms/${code}/actions`);
+      addRoomListener(actionsRef, 'child_added', snap => {
+        const msg = snap.val();
+        snap.ref.remove().catch(() => {});
+        if (msg && typeof msg === 'object') handleHostReceive(msg, msg._senderId);
+      });
 
-      roomPeer.on('open', () => {
-        setConnIndicator('online', `房號 ${code} 上線`);
-        lastConnError = '';
+      const presRef = db.ref(`rooms/${code}/presence`);
+      addRoomListener(presRef, 'value', snap => {
+        if (!isHost || !hostState) return;
+        const map = snap.val() || {};
+        let changed = false;
+        hostState.players.forEach(p => {
+          if (p.isBot || p.id === profile.playerId) return;
+          const next = map[p.id] === 'online' ? 'online' : 'away';
+          if (p.connState !== next) { p.connState = next; changed = true; }
+        });
+        if (changed) broadcastState();
       });
-      roomPeer.on('connection', conn => {
-        conn.on('data', msg => handleHostReceive(conn, msg));
-        conn.on('close', () => handlePlayerDisconnect(conn));
-        conn.on('error', () => handlePlayerDisconnect(conn));
-      });
-      roomPeer.on('disconnected', () => {
-        setConnIndicator('connecting', '訊號中斷重連...');
-        try { roomPeer.reconnect(); } catch (_) {}
-      });
-      roomPeer.on('error', err => {
-        const type = err && err.type ? err.type : 'unknown';
-        setConnIndicator('offline', type === 'unavailable-id' ? '房號佔用中' : '配對伺服器斷線', `房主連線異常 (${type})`);
-      });
-    }
-
-    function handlePlayerDisconnect(conn) {
-      if (!isHost || !hostState) return;
-      const pid = peerToPlayerId.get(conn.peer);
-      if (!pid) return;
-      const p = hostState.players.find(x => x.id === pid);
-      if (p && !p.isBot) {
-        p.connState = 'away';
-        broadcastState();
-      }
     }
 
     function joinRoomFromInput() {
@@ -1845,155 +1295,108 @@
     function joinRoom(code, silentReconnect = false) {
       if (!silentReconnect) SoundEngine.playClick();
       showJoinError('');
-      if (typeof Peer === 'undefined') {
-        showJoinError('❌ 目前無法連線到 PeerJS 伺服器，請確認網路狀態或改用「建立新房間 → 單機加電腦」測試。');
-        return;
-      }
+      if (!db) return showJoinError('❌ 尚未連上 Firebase 雲端伺服器，請確認網路狀態後重整。');
 
-      isHost = false;
-      currentRoomCode = sanitizeCode(code, 6);
-      if (roomPeer) { try { roomPeer.destroy(); } catch (_) {} roomPeer = null; }
-      if (joinTimeoutTimer) clearTimeout(joinTimeoutTimer);
+      const cleanCode = sanitizeCode(code, 6);
+      setConnIndicator('connecting', `加入 ${cleanCode}...`);
+      if (!silentReconnect) showToast(`正在進入房間【${cleanCode}】...`, 'info');
 
-      setConnIndicator('connecting', silentReconnect ? `同步 ${currentRoomCode}...` : `加入 ${currentRoomCode}...`);
-      if (!silentReconnect) showToast(`正在尋找房間【${currentRoomCode}】...`, 'info');
-
-      try { roomPeer = new Peer(PEER_CONFIG); }
-      catch (e) {
-        setConnIndicator('offline', '無法初始化連線', String(e));
-        if (!silentReconnect) showJoinError('❌ 瀏覽器阻擋了 WebRTC 連線，請切換至 Safari / Chrome 再試。');
-        return;
-      }
-
-      joinTimeoutTimer = setTimeout(() => {
-        if (!hostConn || !hostConn.open) {
-          setConnIndicator('offline', '連線逾時', '10 秒內未能建立 P2P 通道');
-          if (!viewState) {
-            showJoinError('⏱️ <strong>連線逾時：</strong>請房主切回遊戲頁點「🔄 重連同步」，雙方請避免用 LINE 內建瀏覽器。');
-          } else {
-            showToast('⚠️ 重連房主逾時，請點右上「🔄 重連同步」再試', 'error');
-          }
+      db.ref(`rooms/${cleanCode}/meta`).once('value').then(snap => {
+        if (!snap.exists()) {
+          setConnIndicator('online', '雲端已就緒');
+          showJoinError(`❌ <strong>找不到房間【${cleanCode}】：</strong>請確認房號是否輸入正確，或請房主重新建立房間。`);
+          return;
         }
-      }, 10000);
 
-      roomPeer.on('open', () => connectToHostPeer(currentRoomCode));
-      roomPeer.on('error', err => {
-        clearTimeout(joinTimeoutTimer);
-        const type = err && err.type ? err.type : 'unknown';
-        setConnIndicator('offline', type === 'peer-unavailable' ? '找不到房間' : '連線失敗', `錯誤代碼：${type}`);
-        if (!viewState) {
-          showJoinError(type === 'peer-unavailable'
-            ? `❌ <strong>找不到房間【${currentRoomCode}】：</strong>請房主切回遊戲頁點「🔄 重連同步」，你再按一次加入。`
-            : `⚠️ 連線失敗（${type}），請確認已跳出 LINE 內建瀏覽器後再試。`);
-        }
-      });
-    }
-
-    function connectToHostPeer(code) {
-      if (!roomPeer || roomPeer.destroyed) return;
-      hostConn = roomPeer.connect(ROOM_PREFIX + code, { reliable: true });
-
-      hostConn.on('open', () => {
-        clearTimeout(joinTimeoutTimer);
-        setConnIndicator('online', `已連入 ${code}`);
-        showJoinError('');
+        clearRoomListeners();
+        isHost = false;
+        currentRoomCode = cleanCode;
+        joinedAtTs = Date.now();
         persistSession();
-        hostConn.send({
+        publishUserPresence();
+
+        // 設定自己的在線狀態
+        const myPresRef = db.ref(`rooms/${cleanCode}/presence/${profile.playerId}`);
+        myPresRef.onDisconnect().set('away');
+        myPresRef.set('online');
+
+        // 監聽專屬牌桌視角
+        const viewRef = db.ref(`rooms/${cleanCode}/views/${profile.playerId}`);
+        addRoomListener(viewRef, 'value', s => {
+          const st = normalizeState(s.val());
+          if (!st) return;
+          viewState = st;
+          setConnIndicator('online', `雲端同步 ${cleanCode}`);
+          persistSession();
+          renderAll();
+        });
+
+        // 監聽錯誤提示
+        const errRef = db.ref(`rooms/${cleanCode}/errors/${profile.playerId}`);
+        addRoomListener(errRef, 'child_added', s => {
+          const val = s.val();
+          s.ref.remove().catch(() => {});
+          if (val && val.message) showToast(val.message, 'error');
+        });
+
+        // 監聽牌桌事件（聊天、語音、大牌公告）
+        const evtRef = db.ref(`rooms/${cleanCode}/events`);
+        addRoomListener(evtRef, 'child_added', s => {
+          const evt = s.val();
+          if (!evt || (evt._ts && evt._ts < joinedAtTs - 1500)) return;
+          handleTableEvent(evt);
+        });
+
+        // 送出加入請求
+        sendToHost({
           type: 'JOIN',
           playerId: profile.playerId,
           friendCode: profile.friendCode,
           name: profile.name,
           avatar: profile.avatar
         });
-        startHeartbeat();
+      }).catch(e => {
+        setConnIndicator('offline', '讀取房間失敗', String(e));
+        showJoinError(`⚠️ 無法讀取房間資料：${escapeHtml(e.message || e)}`);
       });
-
-      hostConn.on('data', msg => handleGuestReceive(msg));
-      hostConn.on('close', () => {
-        if (!isHost && currentRoomCode) {
-          setConnIndicator('offline', '與房主斷線', '點右上 🔄 重連同步可無縫歸隊');
-          showToast('⚠️ 網路波動暫時斷線，畫面已保留，點「🔄 重連同步」即可歸隊', 'error');
-        }
-      });
-    }
-
-    function startHeartbeat() {
-      if (heartbeatTimer) clearInterval(heartbeatTimer);
-      heartbeatTimer = setInterval(() => {
-        if (!currentRoomCode) return;
-        if (isHost) {
-          if (roomPeer && roomPeer.disconnected && !roomPeer.destroyed) { try { roomPeer.reconnect(); } catch (_) {} }
-          playerConns.forEach(c => { if (c && c.open) { try { c.send({ type: 'PING', ts: Date.now() }); } catch (_) {} } });
-        } else if (hostConn && hostConn.open) {
-          try { hostConn.send({ type: 'PING', ts: Date.now() }); } catch (_) {}
-        }
-      }, 8000);
     }
 
     function manualReconnect() {
       SoundEngine.playClick();
-      initSocialPeer();
-      if (!currentRoomCode) return showToast('已重新檢查連線通道', 'info');
+      if (!currentRoomCode) return showToast('雲端連線正常', 'info');
       if (isHost) {
-        showToast(`🔄 正在以原房號【${currentRoomCode}】重新註冊上線...`, 'info');
-        startHostPeer(currentRoomCode);
-        requestWakeLock();
+        attachHostListeners(currentRoomCode);
+        broadcastState();
+        showToast(`🔄 已重新同步房號【${currentRoomCode}】`, 'success');
       } else {
-        showToast(`🔄 正在重新連回房間【${currentRoomCode}】同步手牌...`, 'info');
         joinRoom(currentRoomCode, true);
       }
     }
-
-    // 切回前景時：絕不踢出畫面，靜默用原房號／原 playerId 重連同步
-    function handleReturnToForeground() {
-      if (document.visibilityState === 'hidden') return;
-      initSocialPeer();
-      if (!currentRoomCode) return;
-      if (isHost) {
-        requestWakeLock();
-        if (!roomPeer || roomPeer.destroyed) startHostPeer(currentRoomCode);
-        else if (roomPeer.disconnected) {
-          setConnIndicator('connecting', '切回自動重連...');
-          try { roomPeer.reconnect(); } catch (_) { startHostPeer(currentRoomCode); }
-        }
-      } else if (!hostConn || !hostConn.open) {
-        joinRoom(currentRoomCode, true);
-      }
-    }
-
-    document.addEventListener('visibilitychange', handleReturnToForeground);
-    window.addEventListener('pageshow', handleReturnToForeground);
-    window.addEventListener('focus', handleReturnToForeground);
 
     function leaveRoom(silent = false) {
       if (!silent) SoundEngine.playClick();
-      if (heartbeatTimer) clearInterval(heartbeatTimer);
       if (arrangeTimeoutTimer) clearTimeout(arrangeTimeoutTimer);
       if (arrangeCountdownInterval) clearInterval(arrangeCountdownInterval);
-      if (joinTimeoutTimer) clearTimeout(joinTimeoutTimer);
       releaseWakeLock();
+      clearRoomListeners();
 
-      if (hostConn) { try { hostConn.close(); } catch (_) {} hostConn = null; }
-      playerConns.forEach(c => { try { c.close(); } catch (_) {} });
-      playerConns.clear();
-      peerToPlayerId.clear();
-      if (roomPeer) { try { roomPeer.destroy(); } catch (_) {} roomPeer = null; }
+      if (db && currentRoomCode && !isHost) {
+        db.ref(`rooms/${currentRoomCode}/presence/${profile.playerId}`).set('away').catch(() => {});
+      }
 
-      isHost = false;
-      currentRoomCode = '';
-      hostState = null;
-      viewState = null;
+      isHost = false; currentRoomCode = ''; hostState = null; viewState = null;
       localArrange = { front: [], back: [], selected: null, sig: '' };
       if (!silent) clearSavedSession();
+      publishUserPresence();
       document.getElementById('chat-log-mini').innerHTML = '';
       document.getElementById('chat-log-mini').classList.add('hidden');
       switchView('home');
       checkAndRenderRecoveryCard();
-      setConnIndicator(socialPeer && socialPeer.open ? 'online' : 'offline', socialPeer && socialPeer.open ? '配對已就緒' : '待機中');
+      setConnIndicator(fbConnected ? 'online' : 'offline', fbConnected ? '雲端已就緒' : '離線中');
     }
 
     // =========================================================================
-    // 7. 房主狀態機與 100% 精準「嚴格兩兩雙壓」開牌結算引擎
+    // 7. 房主狀態機與雲端廣播
     // =========================================================================
     function sanitizeStateForPlayer(targetId) {
       const revealAll = hostState.phase === 'showdown';
@@ -2015,20 +1418,10 @@
           const isSelf = p.id === targetId;
           const canRevealHand = (!targetIsSpec && isSelf) || (revealAll && p.status !== 'folded' && !isSpectatorRole(p));
           return {
-            id: p.id,
-            friendCode: p.friendCode || '',
-            name: p.name,
-            avatar: p.avatar || '😎',
-            isBot: p.isBot,
-            connState: p.connState,
-            chips: p.chips,
-            status: p.status,
-            arranged: p.arranged,
-            bet: p.bet,
-            acted: p.acted,
-            boughtIn: p.boughtIn,
-            verdictType: p.verdictType || '',
-            verdictText: p.verdictText || '',
+            id: p.id, friendCode: p.friendCode || '', name: p.name, avatar: p.avatar || '😎',
+            isBot: p.isBot, connState: p.connState, chips: p.chips, status: p.status,
+            arranged: p.arranged, bet: p.bet, acted: p.acted, boughtIn: p.boughtIn,
+            verdictType: p.verdictType || '', verdictText: p.verdictText || '',
             cards: (isSelf && !targetIsSpec) ? p.cards : [],
             front: canRevealHand ? p.front : [],
             back: canRevealHand ? p.back : []
@@ -2042,49 +1435,57 @@
       persistSession();
       viewState = sanitizeStateForPlayer(profile.playerId);
       renderAll();
-      hostState.players.forEach(p => {
-        if (p.isBot || p.id === profile.playerId) return;
-        const c = playerConns.get(p.id);
-        if (c && c.open) {
-          try { c.send({ type: 'STATE', state: sanitizeStateForPlayer(p.id) }); } catch (_) {}
+
+      if (db && currentRoomCode) {
+        const updates = {};
+        hostState.players.forEach(p => {
+          if (p.isBot || p.id === profile.playerId) return;
+          updates[`rooms/${currentRoomCode}/views/${p.id}`] = sanitizeStateForPlayer(p.id);
+        });
+        if (Object.keys(updates).length > 0) {
+          db.ref().update(updates).catch(e => { lastConnError = String(e); });
         }
-      });
+      }
     }
 
     function broadcastEvent(evt) {
       if (!isHost) return;
       handleTableEvent(evt);
-      playerConns.forEach(c => { if (c && c.open) { try { c.send(evt); } catch (_) {} } });
-    }
-
-    function sendToHost(payload) {
-      if (isHost) handleHostReceive(null, payload, profile.playerId);
-      else if (hostConn && hostConn.open) {
-        try { hostConn.send(payload); } catch (_) { showToast('送出失敗，請點「🔄 重連同步」', 'error'); }
-      } else {
-        showToast('與房主未連線，請點「🔄 重連同步」', 'error');
+      if (db && currentRoomCode) {
+        db.ref(`rooms/${currentRoomCode}/events`).push({ ...evt, _ts: Date.now() }).catch(() => {});
       }
     }
 
-    function handleHostReceive(conn, msg, directPid = null) {
+    function sendErrorToPlayer(pid, message) {
+      if (pid === profile.playerId) return showToast(message, 'error');
+      if (db && currentRoomCode) {
+        db.ref(`rooms/${currentRoomCode}/errors/${pid}`).push({ message, _ts: Date.now() }).catch(() => {});
+      }
+    }
+
+    function sendToHost(payload) {
+      if (isHost) {
+        handleHostReceive(payload, profile.playerId);
+      } else if (db && currentRoomCode) {
+        db.ref(`rooms/${currentRoomCode}/actions`).push({ ...payload, _senderId: profile.playerId, _ts: Date.now() })
+          .catch(() => showToast('送出失敗，請檢查網路連線', 'error'));
+      } else {
+        showToast('尚未連入房間', 'error');
+      }
+    }
+
+    function handleHostReceive(msg, directPid = null) {
       if (!isHost || !hostState || !msg || typeof msg !== 'object') return;
-      if (msg.type === 'PING') { if (conn && conn.open) { try { conn.send({ type: 'PONG' }); } catch (_) {} } return; }
+      const pid = directPid || msg.playerId;
 
-      const pid = directPid || (conn ? peerToPlayerId.get(conn.peer) : null);
-
-      if (msg.type === 'JOIN' && conn) {
+      if (msg.type === 'JOIN') {
         const incomingId = String(msg.playerId || ('G_' + genCode(6)));
         const incomingName = String(msg.name || '牌友').slice(0, 12);
         const incomingAvatar = String(msg.avatar || '😎').slice(0, 4);
         const incomingFriendCode = sanitizeCode(msg.friendCode || '', 6);
 
-        // 依永久 playerId 對應原座位，斷線重連秒回原桌
         let existing = hostState.players.find(p => !p.isBot && p.id === incomingId);
         if (existing) {
-          const old = playerConns.get(existing.id);
-          if (old && old !== conn) { try { old.close(); } catch (_) {} }
-          playerConns.set(existing.id, conn);
-          peerToPlayerId.set(conn.peer, existing.id);
           existing.connState = 'online';
           existing.name = incomingName;
           existing.avatar = incomingAvatar;
@@ -2092,15 +1493,10 @@
           showToast(`✅ ${existing.name} 已無縫重新連線歸隊！`, 'success');
         } else {
           if (hostState.players.length >= MAX_ROOM_MEMBERS) {
-            try { conn.send({ type: 'ERROR', message: `房間總人數已達上限（${MAX_ROOM_MEMBERS} 人）` }); } catch (_) {}
-            return;
+            return sendErrorToPlayer(incomingId, `房間總人數已達上限（${MAX_ROOM_MEMBERS} 人）`);
           }
-          playerConns.set(incomingId, conn);
-          peerToPlayerId.set(conn.peer, incomingId);
-
           const seatedCount = countSeatedPlayers(hostState.players);
-          let initStatus = 'active';
-          let initVerdict = '';
+          let initStatus = 'active', initVerdict = '';
           if (hostState.phase === 'lobby') {
             initStatus = seatedCount < MAX_ACTIVE_SEATS ? 'active' : 'spectator';
             initVerdict = initStatus === 'spectator' ? '👀 滿座旁觀' : '';
@@ -2133,17 +1529,12 @@
       if (msg.type === 'TOGGLE_WAIT_QUEUE') {
         const p = hostState.players.find(x => x.id === pid);
         if (!p || !isSpectatorRole(p)) return;
-        if (p.status === 'waiting') {
-          p.status = 'spectator'; p.verdictText = '🍿 僅旁觀不上桌';
-        } else {
-          if (countSeatedPlayers(hostState.players) >= MAX_ACTIVE_SEATS) {
-            if (conn && conn.open) { try { conn.send({ type: 'ERROR', message: '目前牌桌 8 席已滿，暫時無法排入候位' }); } catch (_) {} }
-            return;
-          }
+        if (p.status === 'waiting') { p.status = 'spectator'; p.verdictText = '🍿 僅旁觀不上桌'; }
+        else {
+          if (countSeatedPlayers(hostState.players) >= MAX_ACTIVE_SEATS) return sendErrorToPlayer(pid, '目前牌桌 8 席已滿，暫時無法排入候位');
           p.status = 'waiting'; p.verdictText = '👀 觀戰候位中';
         }
-        broadcastState();
-        return;
+        broadcastState(); return;
       }
 
       if (msg.type === 'CHAT' && msg.text) {
@@ -2165,27 +1556,22 @@
         if (!fk && compareTwoCards(eB, eF) < 0) return;
 
         p.front = front; p.back = back; p.arranged = true;
-        broadcastState();
-        checkAllArranged();
-        return;
+        broadcastState(); checkAllArranged(); return;
       }
 
       if (msg.type === 'BET' && hostState.phase === 'betting') {
         if (hostState.currentTurnId !== pid) return;
-        processBetAction(pid, msg.action);
-        return;
+        processBetAction(pid, msg.action); return;
       }
 
       if (msg.type === 'BUY_IN' && hostState.phase === 'showdown') {
         const p = hostState.players.find(x => x.id === pid);
         if (!p || p.status === 'active' || isSpectatorRole(p) || p.boughtIn) return;
         const cost = hostState.rules.ante;
-        p.chips -= cost; hostState.pot += cost;
-        p.boughtIn = true; p.status = 'active';
+        p.chips -= cost; hostState.pot += cost; p.boughtIn = true; p.status = 'active';
         p.verdictType = 'survivor'; p.verdictText = '💰 已買牌復活';
         broadcastEvent({ type: 'ANNOUNCE', sound: 'chip', speak: `${p.name}買牌復活` });
-        broadcastState();
-        return;
+        broadcastState(); return;
       }
 
       if (msg.type === 'REBUY' && hostState.phase === 'showdown') {
@@ -2195,19 +1581,6 @@
         broadcastEvent({ type: 'ANNOUNCE', sound: 'chip', speak: `${p.name}補充了一千籌碼` });
         broadcastState();
       }
-    }
-
-    function handleGuestReceive(msg) {
-      if (!msg || typeof msg !== 'object') return;
-      if (msg.type === 'PONG') return;
-      if (msg.type === 'ERROR' && msg.message) return showToast(msg.message, 'error');
-      if (msg.type === 'STATE' && msg.state) {
-        viewState = msg.state;
-        persistSession();
-        renderAll();
-        return;
-      }
-      if (msg.type === 'CHAT' || msg.type === 'ANNOUNCE') handleTableEvent(msg);
     }
 
     function handleTableEvent(evt) {
@@ -2229,13 +1602,11 @@
     }
 
     // =========================================================================
-    // 8. 開局、AI 行動與【嚴格兩兩雙壓淘汰制】開牌結算
+    // 8. 開局、AI 行動與開牌結算
     // =========================================================================
     function hostUpdateRule(key, val) {
       if (!isHost || !hostState || hostState.phase !== 'lobby') return;
-      SoundEngine.playClick();
-      hostState.rules[key] = val;
-      broadcastState();
+      SoundEngine.playClick(); hostState.rules[key] = val; broadcastState();
     }
 
     function addBot() {
@@ -2255,15 +1626,12 @@
 
     function removeBot(botId) {
       if (!isHost || !hostState) return;
-      SoundEngine.playClick();
-      hostState.players = hostState.players.filter(p => p.id !== botId);
-      broadcastState();
+      SoundEngine.playClick(); hostState.players = hostState.players.filter(p => p.id !== botId); broadcastState();
     }
 
     function hostProceedFromShowdown() {
       if (!isHost || !hostState) return;
-      const isOvertime = !!(hostState.showdownSummary && hostState.showdownSummary.canOvertime);
-      hostStartGame(isOvertime);
+      hostStartGame(!!(hostState.showdownSummary && hostState.showdownSummary.canOvertime));
     }
 
     function hostStartGame(isOvertime = false) {
@@ -2275,61 +1643,35 @@
       const promotedNames = [];
 
       if (!isOvertime) {
-        hostState.overtimeRound = 0;
-        hostState.pot = 0;
+        hostState.overtimeRound = 0; hostState.pot = 0;
         let currentSeated = countSeatedPlayers(hostState.players);
-
         hostState.players.forEach(p => { if (!isSpectatorRole(p)) p.status = 'active'; });
-
-        // 方向 A：新局自動將候位玩家排入座位發牌（最多 8 席）
         hostState.players.forEach(p => {
           if (p.status === 'waiting') {
-            if (currentSeated < MAX_ACTIVE_SEATS) {
-              p.status = 'active'; currentSeated++; promotedNames.push(p.name);
-            } else {
-              p.status = 'spectator'; p.verdictText = '👀 滿座旁觀';
-            }
+            if (currentSeated < MAX_ACTIVE_SEATS) { p.status = 'active'; currentSeated++; promotedNames.push(p.name); }
+            else { p.status = 'spectator'; p.verdictText = '👀 滿座旁觀'; }
           }
         });
-
         const seatedIdxs = hostState.players.map((p, idx) => !isSpectatorRole(p) ? idx : -1).filter(i => i >= 0);
         if (seatedIdxs.length > 0) {
           const nextIdx = seatedIdxs.find(i => i > hostState.dealerIdx);
           hostState.dealerIdx = nextIdx !== undefined ? nextIdx : seatedIdxs[0];
         }
-
-        hostState.players.forEach(p => {
-          if (p.status === 'active') {
-            p.chips -= hostState.rules.ante;
-            hostState.pot += hostState.rules.ante;
-          }
-        });
-      } else {
-        hostState.overtimeRound += 1;
-      }
+        hostState.players.forEach(p => { if (p.status === 'active') { p.chips -= hostState.rules.ante; hostState.pot += hostState.rules.ante; } });
+      } else { hostState.overtimeRound += 1; }
 
       const activePlayers = hostState.players.filter(p => p.status === 'active');
       if (activePlayers.length < 2) return showToast('存活玩家不足 2 人，無法開始發牌', 'error');
 
-      // 每一輪（含每一輪延長賽）皆使用全新洗好的 52 張撲克牌
       const deck = createShuffledDeck();
       const arrangeMs = (hostState.rules.arrangeSec || 45) * 1000;
-      hostState.phase = 'arrange';
-      hostState.currentBet = 0;
-      hostState.currentTurnId = null;
-      hostState.showdownSummary = null;
-      hostState.arrangeDeadline = Date.now() + arrangeMs;
+      hostState.phase = 'arrange'; hostState.currentBet = 0; hostState.currentTurnId = null;
+      hostState.showdownSummary = null; hostState.arrangeDeadline = Date.now() + arrangeMs;
 
       hostState.players.forEach(p => {
-        p.arranged = false; p.bet = 0; p.acted = false; p.boughtIn = false;
-        p.verdictType = ''; p.verdictText = '';
-        if (p.status === 'active') {
-          p.cards = deck.splice(0, 4); p.front = []; p.back = [];
-        } else {
-          p.cards = []; p.front = []; p.back = [];
-          if (p.status === 'waiting') p.verdictText = '👀 觀戰候位中';
-          else if (p.status === 'spectator') p.verdictText = '🍿 僅旁觀';
-        }
+        p.arranged = false; p.bet = 0; p.acted = false; p.boughtIn = false; p.verdictType = ''; p.verdictText = '';
+        if (p.status === 'active') { p.cards = deck.splice(0, 4); p.front = []; p.back = []; }
+        else { p.cards = []; p.front = []; p.back = []; p.verdictText = p.status === 'waiting' ? '👀 觀戰候位中' : '🍿 僅旁觀'; }
       });
 
       localArrange = { front: [], back: [], selected: null, sig: '' };
@@ -2350,6 +1692,679 @@
           const best = findBestSplit(bot.cards, hostState.rules);
           bot.front = best.front; bot.back = best.back; bot.arranged = true;
           const eB = evaluateTwoCards(bot.back[0], bot.back[1], hostState.rules);
-          if (eB.category === 2 && Math.random() < 0.4) {
-            broadcastEvent({ type: 'CHAT', senderId: bot.id, senderName: bot.name, text: '這把是囉喔🔥' });
-          } else if
+          if (eB.category === 2 && Math.random() < 0.4) broadcastEvent({ type: 'CHAT', senderId: bot.id, senderName: bot.name, text: '這把是囉喔🔥' });
+          else if (Math.random() < 0.14) broadcastEvent({ type: 'CHAT', senderId: bot.id, senderName: bot.name, text: BOT_QUIPS[Math.floor(Math.random() * BOT_QUIPS.length)] });
+          broadcastState(); checkAllArranged();
+        }, 650 + idx * 320);
+      });
+
+      arrangeTimeoutTimer = setTimeout(() => {
+        if (!isHost || !hostState || hostState.phase !== 'arrange') return;
+        let forced = false;
+        hostState.players.forEach(p => {
+          if (p.status === 'active' && !p.arranged) {
+            const best = findBestSplit(p.cards, hostState.rules);
+            p.front = best.front; p.back = best.back; p.arranged = true; forced = true;
+          }
+        });
+        if (forced) { showToast('⏱️ 刁牌時間到，系統已自動完成智慧配牌', 'info'); broadcastState(); checkAllArranged(); }
+      }, arrangeMs + 500);
+    }
+
+    function checkAllArranged() {
+      if (!isHost || !hostState || hostState.phase !== 'arrange') return;
+      const active = hostState.players.filter(p => p.status === 'active');
+      if (!active.every(p => p.arranged)) return;
+      if (arrangeTimeoutTimer) clearTimeout(arrangeTimeoutTimer);
+
+      if (hostState.rules.bettingEnabled) {
+        hostState.phase = 'betting'; hostState.currentBet = 0;
+        active.forEach(p => { p.bet = 0; p.acted = false; });
+        hostState.currentTurnId = active[0].id;
+        broadcastState(); triggerBotBetIfNeeded();
+      } else resolveShowdown();
+    }
+
+    function processBetAction(pid, action) {
+      const p = hostState.players.find(x => x.id === pid);
+      if (!p || p.status !== 'active') return;
+
+      if (action === 'fold') {
+        p.status = 'folded'; p.acted = true; p.verdictType = 'folded'; p.verdictText = '🏳️ 棄牌';
+        broadcastEvent({ type: 'ANNOUNCE', sound: 'bust', speak: `${p.name}棄牌` });
+      } else if (action === 'call') {
+        const diff = Math.max(0, hostState.currentBet - p.bet);
+        if (diff > 0) { p.chips -= diff; p.bet += diff; hostState.pot += diff; broadcastEvent({ type: 'ANNOUNCE', sound: 'chip', speak: `${p.name}跟注` }); }
+        else broadcastEvent({ type: 'ANNOUNCE', sound: 'click', speak: `${p.name}過牌` });
+        p.acted = true;
+      } else if (action === 'raise') {
+        const targetBet = hostState.currentBet + hostState.rules.ante;
+        const diff = targetBet - p.bet;
+        p.chips -= diff; p.bet = targetBet; hostState.pot += diff; hostState.currentBet = targetBet;
+        hostState.players.forEach(x => { if (x.status === 'active') x.acted = (x.id === pid); });
+        broadcastEvent({ type: 'ANNOUNCE', sound: 'chip', speak: `${p.name}加注` });
+      }
+
+      const alive = hostState.players.filter(x => x.status === 'active');
+      if (alive.length <= 1 || alive.every(x => x.acted && x.bet === hostState.currentBet)) return resolveShowdown();
+
+      const currIdx = hostState.players.findIndex(x => x.id === pid);
+      let nextP = null;
+      for (let step = 1; step <= hostState.players.length; step++) {
+        const cand = hostState.players[(currIdx + step) % hostState.players.length];
+        if (cand.status === 'active' && (!cand.acted || cand.bet < hostState.currentBet)) { nextP = cand; break; }
+      }
+      if (!nextP) return resolveShowdown();
+
+      hostState.currentTurnId = nextP.id;
+      broadcastState(); triggerBotBetIfNeeded();
+    }
+
+    function triggerBotBetIfNeeded() {
+      if (!isHost || !hostState || hostState.phase !== 'betting') return;
+      const turnP = hostState.players.find(x => x.id === hostState.currentTurnId);
+      if (!turnP || !turnP.isBot) return;
+
+      setTimeout(() => {
+        if (!isHost || !hostState || hostState.phase !== 'betting' || hostState.currentTurnId !== turnP.id) return;
+        const fk = evalFourKnife([...turnP.front, ...turnP.back]);
+        const eF = evaluateTwoCards(turnP.front[0], turnP.front[1], hostState.rules);
+        const eB = evaluateTwoCards(turnP.back[0], turnP.back[1], hostState.rules);
+        const tierScore = (e) => (e.category === 3 ? 60 + e.score : e.category === 2 ? 45 : e.score * 2);
+        const strength = (fk ? 500 : 0) + tierScore(eB) + tierScore(eF);
+        const diff = Math.max(0, hostState.currentBet - turnP.bet);
+
+        let action = 'call';
+        if (fk || (strength >= 64 && hostState.currentBet < hostState.rules.ante * 3 && Math.random() < 0.45)) action = 'raise';
+        else if (diff > 0 && strength < 24 && Math.random() < 0.35) action = 'fold';
+        processBetAction(turnP.id, action);
+      }, 700);
+    }
+
+    function resolveShowdown() {
+      hostState.phase = 'showdown'; hostState.currentTurnId = null;
+      const rules = hostState.rules;
+      const active = hostState.players.filter(p => p.status === 'active');
+
+      if (active.length === 1) {
+        const w = active[0], winPot = hostState.pot;
+        w.chips += winPot; w.verdictType = 'winner'; w.verdictText = `🏆 獨贏收池 +${winPot}`;
+        hostState.showdownSummary = { title: `🏆 ${w.name} 獨贏收池！`, subtitle: `對手全數棄牌，獨得 ${winPot} 籌碼`, canOvertime: false };
+        broadcastState();
+        broadcastEvent({ type: 'ANNOUNCE', sound: 'win', bannerTitle: `🏆 ${w.name} 獲勝！`, bannerSub: `獨得底池 ${winPot} 籌碼`, speak: `${w.name}收下全部底池`, priority: true });
+        return;
+      }
+
+      const validPlayers = [], evalMap = new Map();
+      let anyLuo = false;
+      active.forEach(p => {
+        const fk = evalFourKnife([...p.front, ...p.back]);
+        const eF = evaluateTwoCards(p.front[0], p.front[1], rules);
+        const eB = evaluateTwoCards(p.back[0], p.back[1], rules);
+        if (eF.category === 2 || eB.category === 2) anyLuo = true;
+        evalMap.set(p.id, { fk, f: eF, b: eB });
+        if (!fk && compareTwoCards(eB, eF) < 0) { p.status = 'eliminated'; p.verdictType = 'foul'; p.verdictText = '💀 倒水出局（前墩大於後墩）'; }
+        else validPlayers.push(p);
+      });
+
+      if (validPlayers.length === 0) {
+        active.forEach(p => { p.status = 'active'; p.verdictType = 'survivor'; p.verdictText = '⚔️ 全員倒水・進延長賽'; });
+        hostState.showdownSummary = { title: '🔥 全員倒水！進入延長賽！', subtitle: `底池 ${hostState.pot} 保留重發`, canOvertime: true };
+        broadcastState(); return;
+      }
+
+      const fkHolders = validPlayers.filter(p => evalMap.get(p.id).fk);
+      if (fkHolders.length > 0) {
+        fkHolders.sort((a, b) => evalMap.get(b.id).fk.rankVal - evalMap.get(a.id).fk.rankVal);
+        const champ = fkHolders[0], winPot = hostState.pot;
+        champ.chips += winPot;
+        validPlayers.forEach(p => {
+          if (p.id === champ.id) { p.status = 'active'; p.verdictType = 'winner'; p.verdictText = `🏆 四支刀通殺 +${winPot}`; }
+          else { p.status = 'eliminated'; p.verdictType = 'eliminated'; p.verdictText = `❌ 遭 ${champ.name} 四支刀通殺`; }
+        });
+        hostState.showdownSummary = { title: `🔪 ${champ.name} 亮出四支刀通殺全場！`, subtitle: `${evalMap.get(champ.id).fk.label}，獨得 ${winPot} 籌碼`, canOvertime: false };
+        broadcastState();
+        broadcastEvent({ type: 'ANNOUNCE', sound: 'fourKnife', bannerTitle: '🔪 四支刀通殺！', bannerSub: `${champ.name} 獨得 ${winPot} 籌碼`, speak: `不得了啦！${champ.name}四支刀通殺全場`, priority: true });
+        return;
+      }
+
+      const survivors = [];
+      validPlayers.forEach(a => {
+        const A = evalMap.get(a.id);
+        let dominator = null;
+        for (const b of validPlayers) {
+          if (b.id === a.id) continue;
+          const B = evalMap.get(b.id);
+          const cmpF = compareTwoCards(B.f, A.f), cmpB = compareTwoCards(B.b, A.b);
+          if (cmpF >= 0 && cmpB >= 0 && (cmpF > 0 || cmpB > 0)) { dominator = b; break; }
+        }
+        if (dominator) { a.status = 'eliminated'; a.verdictType = 'eliminated'; a.verdictText = `❌ 遭 ${dominator.name} 前後墩雙壓出局`; }
+        else { a.status = 'active'; survivors.push(a); }
+      });
+
+      if (survivors.length === 1) {
+        const w = survivors[0], winPot = hostState.pot;
+        w.chips += winPot; w.verdictType = 'winner'; w.verdictText = `🏆 獨贏收池 +${winPot}`;
+        hostState.showdownSummary = { title: `🏆 ${w.name} 雙壓全場・獨贏收池！`, subtitle: `收下 ${winPot} 籌碼${anyLuo ? '（本局出現「囉」🔥）' : ''}`, canOvertime: false };
+        broadcastState();
+        broadcastEvent({ type: 'ANNOUNCE', sound: anyLuo ? 'luo' : 'win', bannerTitle: `🏆 ${w.name} 獨贏收池！`, bannerSub: `收下底池 ${winPot} 籌碼`, speak: `恭喜${w.name}獨贏收池`, priority: true });
+        return;
+      }
+
+      survivors.forEach(p => { p.verdictType = 'survivor'; p.verdictText = '⚔️ 互有勝負・晉級延長賽（無人雙壓）'; });
+      hostState.showdownSummary = { title: '🔥 互有勝負！保留底池進延長賽！', subtitle: `底池 ${hostState.pot} 保留；無人能前後雙壓所有對手，淘汰者可付 ${rules.ante} 買牌復活`, canOvertime: true };
+      broadcastState();
+      broadcastEvent({ type: 'ANNOUNCE', sound: anyLuo ? 'luo' : 'chip', bannerTitle: '🔥 互有勝負・進延長賽！', bannerSub: `底池 ${hostState.pot} 繼續拚輸贏`, speak: '互有勝負，保留底池進入延長賽', priority: true });
+
+      hostState.players.filter(p => p.isBot && p.status !== 'active' && !isSpectatorRole(p)).forEach((bot, idx) => {
+        setTimeout(() => {
+          if (!isHost || !hostState || hostState.phase !== 'showdown' || bot.boughtIn) return;
+          const cost = hostState.rules.ante;
+          if (bot.chips >= cost && Math.random() < 0.6) {
+            bot.chips -= cost; hostState.pot += cost; bot.boughtIn = true; bot.status = 'active';
+            bot.verdictType = 'survivor'; bot.verdictText = '💰 已買牌復活';
+            broadcastEvent({ type: 'ANNOUNCE', sound: 'chip', speak: `${bot.name}買牌復活` });
+            broadcastState();
+          }
+        }, 900 + idx * 420);
+      });
+    }
+
+    function hostBackToLobby() {
+      if (!isHost || !hostState) return;
+      SoundEngine.playClick();
+      if (arrangeTimeoutTimer) clearTimeout(arrangeTimeoutTimer);
+      hostState.phase = 'lobby';
+      let currentSeated = countSeatedPlayers(hostState.players);
+      hostState.players.forEach(p => {
+        p.verdictType = ''; p.verdictText = '';
+        if (p.status === 'waiting' && currentSeated < MAX_ACTIVE_SEATS) { p.status = 'active'; currentSeated++; }
+        else if (!isSpectatorRole(p)) p.status = 'active';
+      });
+      broadcastState();
+    }
+
+    // =========================================================================
+    // 9. 玩家互動操作
+    // =========================================================================
+    function syncLocalArrange(me) {
+      if (!me || !me.cards || me.cards.length !== 4) return;
+      const sig = me.cards.map(c => c.id).join(',');
+      if (localArrange.sig !== sig) {
+        const best = findBestSplit(me.cards, getActiveRules());
+        localArrange = { front: [...best.front], back: [...best.back], selected: null, sig };
+      }
+    }
+
+    function onTapArrangeCard(zone, idx) {
+      const me = viewState && viewState.players.find(p => p.id === profile.playerId);
+      if (!me || me.status !== 'active' || me.arranged) return;
+      SoundEngine.playCard();
+      if (!localArrange.selected) { localArrange.selected = { zone, idx }; return renderArrangePhase(); }
+      const prev = localArrange.selected;
+      if (prev.zone === zone && prev.idx === idx) { localArrange.selected = null; return renderArrangePhase(); }
+      const a = localArrange[prev.zone][prev.idx];
+      localArrange[prev.zone][prev.idx] = localArrange[zone][idx];
+      localArrange[zone][idx] = a; localArrange.selected = null;
+      renderArrangePhase();
+    }
+
+    function swapFrontBack() { SoundEngine.playCard(); const tmp = localArrange.front; localArrange.front = localArrange.back; localArrange.back = tmp; localArrange.selected = null; renderArrangePhase(); }
+    function autoBestArrange() {
+      const me = viewState && viewState.players.find(p => p.id === profile.playerId);
+      if (!me || !me.cards || me.cards.length !== 4) return;
+      SoundEngine.playDeal();
+      const best = findBestSplit(me.cards, getActiveRules());
+      localArrange.front = [...best.front]; localArrange.back = [...best.back]; localArrange.selected = null;
+      renderArrangePhase();
+    }
+
+    function confirmArrange() {
+      if (localArrange.front.length !== 2 || localArrange.back.length !== 2) return;
+      const rules = getActiveRules();
+      const fk = evalFourKnife([...localArrange.front, ...localArrange.back]);
+      const eF = evaluateTwoCards(localArrange.front[0], localArrange.front[1], rules);
+      const eB = evaluateTwoCards(localArrange.back[0], localArrange.back[1], rules);
+      if (!fk && compareTwoCards(eB, eF) < 0) { SoundEngine.playBust(); return showToast('⚠️ 倒水！前墩不可大於後墩，請點「🔄 前後互換」', 'error'); }
+      if (fk) SoundEngine.playFourKnife();
+      else if (eB.category === 2 || eF.category === 2) SoundEngine.playLuoGong();
+      else SoundEngine.playClick();
+      sendToHost({ type: 'ARRANGE', front: localArrange.front, back: localArrange.back });
+    }
+
+    function sendBetAction(action) { SoundEngine.playClick(); sendToHost({ type: 'BET', action }); }
+    function sendBuyIn() { SoundEngine.playChip(); sendToHost({ type: 'BUY_IN' }); }
+    function sendRebuy() { SoundEngine.playChip(); sendToHost({ type: 'REBUY' }); }
+    function toggleWaitQueue() { SoundEngine.playClick(); sendToHost({ type: 'TOGGLE_WAIT_QUEUE' }); }
+    function sendQuickChat(text) { if (currentRoomCode) sendToHost({ type: 'CHAT', text }); }
+    function sendTypedChat() { const inp = document.getElementById('chat-input'); const txt = inp.value.trim(); if (!txt) return; inp.value = ''; sendQuickChat(txt); }
+    function toggleChatCollapse() {
+      chatCollapsed = !chatCollapsed;
+      document.getElementById('chat-collapsible-body').classList.toggle('hidden', chatCollapsed);
+      document.getElementById('btn-toggle-chat-collapse').textContent = chatCollapsed ? '展開 ▴' : '收合 ▾';
+    }
+
+    // =========================================================================
+    // 10. 畫面渲染
+    // =========================================================================
+    function switchView(viewName) {
+      document.getElementById('view-home').classList.toggle('hidden', viewName !== 'home');
+      document.getElementById('view-lobby').classList.toggle('hidden', viewName !== 'lobby');
+      document.getElementById('view-game').classList.toggle('hidden', viewName !== 'game');
+      document.getElementById('quick-chat-bar').classList.toggle('hidden', viewName === 'home');
+    }
+
+    function renderAll() {
+      if (!viewState) return switchView('home');
+      if (viewState.phase === 'lobby') { switchView('lobby'); renderLobby(); }
+      else { switchView('game'); renderGameTable(); }
+      renderQuickChatPresets();
+    }
+
+    function renderCardHTML(card, size = 'lg', zone = '', idx = 0, isSelected = false) {
+      const clickAttr = size === 'lg' ? `onclick="onTapArrangeCard('${zone}', ${idx})"` : '';
+      return `<div class="poker-card ${card.red ? 'red' : 'black'} ${size === 'sm' ? 'sm' : ''} ${isSelected ? 'selected' : ''}" ${clickAttr}>
+        <div class="card-corner"><span class="card-rank">${card.rank}</span><span class="card-suit-sm">${card.suit}</span></div>
+        <div class="card-center-suit">${card.suit}</div></div>`;
+    }
+
+    function renderQuickChatPresets() {
+      const box = document.getElementById('quick-chat-presets');
+      if (!box || !viewState) return;
+      const me = viewState.players.find(p => p.id === profile.playerId);
+      const isSpec = isSpectatorRole(me) && viewState.phase !== 'lobby';
+      const presets = isSpec
+        ? [{ text: '等我下一把！🔥', cls: 'gold' }, { text: '這把殺很大！💰', cls: '' }, { text: '這把是囉喔🔥', cls: 'hot' }, { text: '哈哈哈😂', cls: '' }]
+        : [{ text: '這把是囉喔🔥', cls: 'hot' }, { text: '快點啦要天亮了⏱️', cls: '' }, { text: '這把四支刀喔🔪', cls: 'hot' }, { text: '穩了穩了😎', cls: '' }, { text: '救命啊鱉十💀', cls: '' }, { text: '雙殺收錢💰', cls: 'gold' }, { text: '再來一局🔥', cls: '' }, { text: '哈哈哈😂', cls: '' }];
+      box.innerHTML = presets.map(p => `<button class="taunt-chip ${p.cls}" onclick="sendQuickChat('${p.text}')">${p.text}</button>`).join('');
+    }
+
+    function isFriendCodeSaved(code) { return !!code && friendsList.some(f => f.code === code); }
+
+    function renderLobby() {
+      const rules = viewState.rules || DEFAULT_RULES;
+      const seatedCount = countSeatedPlayers(viewState.players);
+      document.getElementById('lobby-role-tag').textContent = isHost ? '👑 房主（可設定規則）' : '😎 房客（同步房主規則）';
+      document.getElementById('lobby-room-code').textContent = currentRoomCode;
+      document.getElementById('lobby-player-count').textContent = seatedCount;
+      document.getElementById('wakelock-hint').classList.toggle('hidden', !isHost);
+
+      document.querySelectorAll('.ante-btn').forEach(b => { b.disabled = !isHost; b.classList.toggle('active', Number(b.dataset.ante) === rules.ante); });
+      document.querySelectorAll('.jqk-btn').forEach(b => { b.disabled = !isHost; b.classList.toggle('active', rules.jqkMode === b.dataset.val); });
+      document.querySelectorAll('.luo-btn').forEach(b => { b.disabled = !isHost; b.classList.toggle('active', rules.luoCompare === b.dataset.val); });
+      document.querySelectorAll('.time-btn').forEach(b => { b.disabled = !isHost; b.classList.toggle('active', Number(b.dataset.sec) === rules.arrangeSec); });
+
+      const betBtn = document.getElementById('btn-toggle-betting');
+      betBtn.disabled = !isHost; betBtn.textContent = rules.bettingEnabled ? '開啟' : '關閉';
+      betBtn.className = rules.bettingEnabled ? 'btn btn-xs btn-gold' : 'btn btn-xs btn-dark';
+
+      document.getElementById('btn-add-bot').classList.toggle('hidden', !isHost || seatedCount >= MAX_ACTIVE_SEATS);
+      document.getElementById('btn-start-game').classList.toggle('hidden', !isHost);
+      document.getElementById('guest-wait-msg').classList.toggle('hidden', isHost);
+
+      document.getElementById('lobby-player-list').innerHTML = viewState.players.map((p, idx) => {
+        const statusTag = p.isBot ? '<span class="tag tag-sky">🤖 電腦</span>' : (p.connState === 'online' ? '<span class="tag tag-green">🟢 在線</span>' : '<span class="tag tag-gold">🟡 暫離</span>');
+        const canAdd = !p.isBot && p.id !== profile.playerId && p.friendCode && !isFriendCodeSaved(p.friendCode);
+        return `
+          <div class="friend-row">
+            <div class="row" style="min-width:0;">
+              <span style="font-size:20px;">${p.isBot ? '🤖' : escapeHtml(p.avatar || (idx === 0 ? '👑' : '😎'))}</span>
+              <div style="min-width:0;">
+                <div class="seat-name">${escapeHtml(p.name)} ${p.id === profile.playerId ? '<span class="tag tag-gold">你</span>' : ''}</div>
+                <div class="muted" style="font-size:11px;">籌碼：${p.chips}</div>
+              </div>
+            </div>
+            <div class="row" style="gap:5px; flex-shrink:0;">
+              ${statusTag}
+              ${canAdd ? `<button class="btn btn-xs btn-gold" onclick="addFriendFromTable('${p.id}')">+ 好友</button>` : ''}
+              ${isHost && p.isBot ? `<button class="btn btn-xs btn-danger" onclick="removeBot('${p.id}')">移除</button>` : ''}
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderGameTable() {
+      const me = viewState.players.find(p => p.id === profile.playerId);
+      const isMeSpec = isSpectatorRole(me);
+
+      document.getElementById('game-pot').textContent = viewState.pot;
+      document.getElementById('my-chips').textContent = me ? me.chips : 0;
+      const phaseMap = { arrange: '🃏 刁牌階段', betting: '💰 喊注階段', showdown: '🎴 開牌結算' };
+      document.getElementById('game-phase-badge').textContent = phaseMap[viewState.phase] || '';
+
+      const otEl = document.getElementById('game-overtime-badge');
+      if (viewState.overtimeRound > 0) { otEl.classList.remove('hidden'); otEl.textContent = `🔥 延長賽 第 ${viewState.overtimeRound} 輪`; }
+      else otEl.classList.add('hidden');
+
+      const selfSpecBanner = document.getElementById('spectator-self-banner');
+      if (isMeSpec && me) {
+        selfSpecBanner.classList.remove('hidden');
+        const isWaiting = me.status === 'waiting';
+        document.getElementById('spectator-banner-title').textContent = isWaiting ? '👀 觀戰候位中' : '🍿 僅旁觀模式（不上桌）';
+        document.getElementById('spectator-banner-desc').textContent = isWaiting ? '本局（含延長賽）結束後，下一局將自動為你發牌入座！' : '目前已設為僅旁觀不發牌，點右側按鈕可隨時切回候位。';
+        const btn = document.getElementById('btn-toggle-wait-queue');
+        btn.textContent = isWaiting ? '✅ 候位下一局上桌' : '🍿 僅旁觀不上桌';
+        btn.className = isWaiting ? 'btn btn-xs btn-gold' : 'btn btn-xs btn-dark';
+      } else selfSpecBanner.classList.add('hidden');
+
+      const spectators = viewState.players.filter(p => isSpectatorRole(p));
+      const specBar = document.getElementById('spectator-queue-bar');
+      if (spectators.length > 0) {
+        specBar.classList.remove('hidden');
+        document.getElementById('spectator-queue-list').innerHTML = spectators.map(sp => {
+          const canAdd = !sp.isBot && sp.id !== profile.playerId && sp.friendCode && !isFriendCodeSaved(sp.friendCode);
+          return `<span id="seat-${sp.id}" class="spectator-chip">
+            <span>${escapeHtml(sp.avatar || '👀')}</span><span>${escapeHtml(sp.name)}</span>
+            <span style="color:#fde68a; font-size:10px;">${sp.status === 'waiting' ? '(候位)' : '(旁觀)'}</span>
+            ${canAdd ? `<button class="btn btn-xs btn-gold" style="padding:1px 5px; min-height:20px;" onclick="addFriendFromTable('${sp.id}')">+友</button>` : ''}
+          </span>`;
+        }).join('');
+      } else specBar.classList.add('hidden');
+
+      const seated = viewState.players.filter(p => !isSpectatorRole(p));
+      document.getElementById('opponents-grid').innerHTML = seated.map(p => {
+        const realIdx = viewState.players.findIndex(x => x.id === p.id);
+        const isTurn = viewState.phase === 'betting' && viewState.currentTurnId === p.id;
+        const isDealer = realIdx === viewState.dealerIdx;
+        const isMe = p.id === profile.playerId;
+        const canAdd = !p.isBot && !isMe && p.friendCode && !isFriendCodeSaved(p.friendCode);
+
+        let statusHtml = '';
+        if (!p.isBot && p.connState === 'away') statusHtml = '<span style="color:#fde047;">🟡 暫離</span>';
+        else if (p.status === 'folded') statusHtml = '<span style="color:#fca5a5;">🏳️ 棄牌</span>';
+        else if (p.status === 'eliminated') statusHtml = '<span style="color:#fca5a5;">❌ 出局</span>';
+        else if (viewState.phase === 'arrange') statusHtml = p.arranged ? '<span style="color:#6ee7b7;">✅ 已鎖定</span>' : '<span style="color:#fde68a;">⏳ 刁牌中</span>';
+        else if (viewState.phase === 'betting') statusHtml = `<span style="color:#e2e8f0;">下注 ${p.bet}</span>`;
+        else statusHtml = `<span style="color:#fde68a; font-weight:800;">${p.verdictType === 'winner' ? '🏆 獨贏' : '⚔️ 存活'}</span>`;
+
+        const dimmed = p.status !== 'active' && viewState.phase !== 'showdown';
+        return `
+          <div id="seat-${p.id}" class="seat-card ${isTurn ? 'turn-active' : ''} ${isMe ? 'is-me' : ''} ${dimmed ? 'dimmed' : ''}">
+            <div class="row-between" style="gap:4px;">
+              <div class="row" style="gap:4px; min-width:0;">
+                <span>${p.isBot ? '🤖' : escapeHtml(p.avatar || '😎')}</span>
+                ${isDealer ? '<span class="tag tag-gold" style="padding:0 5px;">莊</span>' : ''}
+                <span class="seat-name">${escapeHtml(p.name)}</span>
+              </div>
+              <span style="font-size:11.5px; font-weight:900; color:#f5c542; flex-shrink:0;">${p.chips}</span>
+            </div>
+            <div class="row-between" style="margin-top:6px; font-size:11px;">
+              <span>${statusHtml}</span>
+              <div class="row" style="gap:4px;">
+                ${canAdd ? `<button class="btn btn-xs btn-gold" style="padding:1px 6px; min-height:20px;" onclick="addFriendFromTable('${p.id}')">+友</button>` : ''}
+                ${p.status === 'active' && viewState.phase !== 'showdown' ? '<div class="mini-backs"><span class="mini-back"></span><span class="mini-back"></span><span class="mini-back"></span><span class="mini-back"></span></div>' : ''}
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+
+      document.getElementById('phase-arrange').classList.toggle('hidden', viewState.phase !== 'arrange');
+      document.getElementById('phase-betting').classList.toggle('hidden', viewState.phase !== 'betting');
+      document.getElementById('phase-showdown').classList.toggle('hidden', viewState.phase !== 'showdown');
+
+      if (viewState.phase === 'arrange') { renderArrangePhase(); startArrangeCountdownUI(); }
+      else if (arrangeCountdownInterval) clearInterval(arrangeCountdownInterval);
+      if (viewState.phase === 'betting') renderBettingPhase();
+      if (viewState.phase === 'showdown') renderShowdownPhase();
+    }
+
+    function startArrangeCountdownUI() {
+      if (arrangeCountdownInterval) clearInterval(arrangeCountdownInterval);
+      const totalMs = ((viewState.rules && viewState.rules.arrangeSec) || 45) * 1000;
+      const tick = () => {
+        if (!viewState || viewState.phase !== 'arrange') return clearInterval(arrangeCountdownInterval);
+        const remMs = Math.max(0, (viewState.arrangeDeadline || 0) - Date.now());
+        const sec = Math.ceil(remMs / 1000);
+        document.getElementById('arrange-timer-text').textContent = `⏱️ ${sec}s`;
+        const bar = document.getElementById('arrange-timer-bar');
+        bar.style.width = `${Math.min(100, (remMs / totalMs) * 100)}%`;
+        bar.classList.toggle('urgent', sec <= 10);
+        const me = viewState.players.find(p => p.id === profile.playerId);
+        if (me && me.status === 'active' && !me.arranged && sec <= 5 && sec > 0 && sec !== lastTickSec) { lastTickSec = sec; SoundEngine.playTick(); }
+      };
+      tick();
+      arrangeCountdownInterval = setInterval(tick, 300);
+    }
+
+    function renderArrangePhase() {
+      const rules = getActiveRules();
+      const me = viewState.players.find(p => p.id === profile.playerId);
+      const isMeSpec = isSpectatorRole(me);
+
+      const frontBox = document.getElementById('front-zone-box'), backBox = document.getElementById('back-zone-box');
+      const foulBox = document.getElementById('foul-warning'), fkBox = document.getElementById('four-knife-banner');
+      const ctrlBox = document.getElementById('arrange-controls'), waitMsg = document.getElementById('arrange-waiting-msg');
+      const specBox = document.getElementById('arrange-spectator-box');
+
+      if (!me || me.status !== 'active') {
+        frontBox.classList.add('hidden'); backBox.classList.add('hidden'); foulBox.classList.add('hidden');
+        fkBox.classList.add('hidden'); ctrlBox.classList.add('hidden');
+        waitMsg.classList.toggle('hidden', isMeSpec); specBox.classList.toggle('hidden', !isMeSpec);
+        if (!isMeSpec) waitMsg.textContent = '👀 本輪淘汰中，等待其他玩家刁牌...';
+        return;
+      }
+
+      frontBox.classList.remove('hidden'); backBox.classList.remove('hidden'); specBox.classList.add('hidden');
+      syncLocalArrange(me);
+
+      const frontCards = me.arranged ? me.front : localArrange.front;
+      const backCards = me.arranged ? me.back : localArrange.back;
+      const fk = evalFourKnife([...frontCards, ...backCards]);
+      const eF = evaluateTwoCards(frontCards[0], frontCards[1], rules);
+      const eB = evaluateTwoCards(backCards[0], backCards[1], rules);
+      const isFoul = !fk && compareTwoCards(eB, eF) < 0;
+
+      const fBadge = document.getElementById('front-eval-badge'), bBadge = document.getElementById('back-eval-badge');
+      fBadge.textContent = eF.label; fBadge.className = `tag ${eF.badgeCls}`;
+      bBadge.textContent = eB.label; bBadge.className = `tag ${eB.badgeCls}`;
+      frontBox.classList.toggle('foul', isFoul); backBox.classList.toggle('foul', isFoul);
+
+      document.getElementById('front-cards-slot').innerHTML = frontCards.map((c, idx) => renderCardHTML(c, 'lg', 'front', idx, !me.arranged && localArrange.selected && localArrange.selected.zone === 'front' && localArrange.selected.idx === idx)).join('');
+      document.getElementById('back-cards-slot').innerHTML = backCards.map((c, idx) => renderCardHTML(c, 'lg', 'back', idx, !me.arranged && localArrange.selected && localArrange.selected.zone === 'back' && localArrange.selected.idx === idx)).join('');
+
+      fkBox.classList.toggle('hidden', !fk); foulBox.classList.toggle('hidden', !isFoul);
+      ctrlBox.classList.toggle('hidden', me.arranged); waitMsg.classList.toggle('hidden', !me.arranged);
+      if (me.arranged) waitMsg.textContent = '✅ 已鎖定牌型，等待其他玩家完成...';
+      document.getElementById('btn-confirm-arrange').disabled = isFoul;
+    }
+
+    function renderBettingPhase() {
+      const rules = getActiveRules();
+      const me = viewState.players.find(p => p.id === profile.playerId);
+      const isMeSpec = isSpectatorRole(me);
+      const turnP = viewState.players.find(p => p.id === viewState.currentTurnId);
+      const isMyTurn = !isMeSpec && me && me.status === 'active' && viewState.currentTurnId === profile.playerId;
+
+      document.getElementById('betting-turn-label').textContent = isMyTurn ? '👉 輪到你喊注行動！' : `⏳ 輪到 ${turnP ? turnP.name : '--'} 思考中...`;
+      document.getElementById('betting-current-bet').textContent = viewState.currentBet;
+      document.getElementById('betting-my-bet').textContent = me ? me.bet : 0;
+
+      const preview = document.getElementById('betting-my-hand-preview');
+      if (!isMeSpec && me && me.front.length === 2 && me.back.length === 2) {
+        const eF = evaluateTwoCards(me.front[0], me.front[1], rules);
+        const eB = evaluateTwoCards(me.back[0], me.back[1], rules);
+        preview.innerHTML = `
+          <div><div class="row" style="gap:4px;">${me.front.map(c => renderCardHTML(c, 'sm')).join('')}</div><div class="muted" style="font-size:11px; margin-top:3px;">前：${eF.label}</div></div>
+          <div style="width:1px; height:52px; background:rgba(52,211,153,0.3);"></div>
+          <div><div class="row" style="gap:4px;">${me.back.map(c => renderCardHTML(c, 'sm')).join('')}</div><div style="font-size:11px; font-weight:800; color:#fde68a; margin-top:3px;">後：${eB.label}</div></div>`;
+      } else {
+        preview.innerHTML = `<span class="muted">${isMeSpec ? '👀 觀戰候位中（防偷看暗牌，開牌將公開亮牌）' : '本局已棄牌或淘汰'}</span>`;
+      }
+
+      const actionsEl = document.getElementById('betting-actions'), specBox = document.getElementById('betting-spectator-box');
+      if (isMeSpec) { actionsEl.classList.add('hidden'); specBox.classList.remove('hidden'); }
+      else { actionsEl.classList.remove('hidden'); specBox.classList.add('hidden'); actionsEl.querySelectorAll('button').forEach(b => { b.disabled = !isMyTurn; }); }
+
+      const diff = me ? Math.max(0, viewState.currentBet - me.bet) : 0;
+      document.getElementById('btn-bet-call').textContent = diff === 0 ? '✅ 過牌' : `💰 跟注 +${diff}`;
+      document.getElementById('btn-bet-raise').textContent = `🔥 加注 +${rules.ante}`;
+    }
+
+    function renderShowdownPhase() {
+      const rules = getActiveRules();
+      const sum = viewState.showdownSummary || { title: '🎴 開牌結果', subtitle: '', canOvertime: false };
+      document.getElementById('showdown-title').textContent = sum.title;
+      document.getElementById('showdown-subtitle').textContent = sum.subtitle;
+
+      const seated = viewState.players.filter(p => !isSpectatorRole(p));
+      document.getElementById('showdown-list').innerHTML = seated.map(p => {
+        const hasCards = p.front && p.front.length === 2 && p.back && p.back.length === 2;
+        const eF = hasCards ? evaluateTwoCards(p.front[0], p.front[1], rules) : null;
+        const eB = hasCards ? evaluateTwoCards(p.back[0], p.back[1], rules) : null;
+        let cardCls = 'showdown-card', pillCls = 'tag-red';
+        if (p.verdictType === 'winner') { cardCls += ' winner'; pillCls = 'tag-gold'; }
+        else if (p.verdictType === 'survivor') { cardCls += ' survivor'; pillCls = 'tag-sky'; }
+        else { cardCls += ' eliminated'; pillCls = 'tag-red'; }
+
+        const verdictLabel = p.verdictText || (p.status === 'folded' ? '🏳️ 棄牌' : '❌ 出局');
+        return `
+          <div class="${cardCls}">
+            <div class="row-between">
+              <div class="seat-name" style="font-size:13.5px;">${p.isBot ? '🤖' : escapeHtml(p.avatar || '😎')} ${escapeHtml(p.name)}</div>
+              <span class="tag ${pillCls}">${escapeHtml(verdictLabel)}</span>
+            </div>
+            ${hasCards ? `
+              <div class="grid-2" style="gap:10px; margin-top:2px;">
+                <div style="background:rgba(4,18,12,0.7); border-radius:10px; padding:6px 8px; text-align:center;">
+                  <div style="font-size:11px; color:#a7f3d0; font-weight:800; margin-bottom:4px;">前墩：${eF.label}</div>
+                  <div class="row" style="justify-content:center; gap:5px;">${p.front.map(c => renderCardHTML(c, 'sm')).join('')}</div>
+                </div>
+                <div style="background:rgba(4,18,12,0.7); border-radius:10px; padding:6px 8px; text-align:center;">
+                  <div style="font-size:11px; color:#fde68a; font-weight:800; margin-bottom:4px;">後墩：${eB.label}</div>
+                  <div class="row" style="justify-content:center; gap:5px;">${p.back.map(c => renderCardHTML(c, 'sm')).join('')}</div>
+                </div>
+              </div>` : '<div class="muted" style="font-size:11.5px;">本輪未亮牌</div>'}
+          </div>`;
+      }).join('');
+
+      const me = viewState.players.find(p => p.id === profile.playerId);
+      const isMeSpec = isSpectatorRole(me);
+      const buyBtn = document.getElementById('btn-buy-in');
+      if (sum.canOvertime && me && !isMeSpec && me.status !== 'active' && !me.boughtIn) {
+        document.getElementById('buy-in-cost').textContent = rules.ante;
+        buyBtn.classList.remove('hidden');
+      } else buyBtn.classList.add('hidden');
+
+      document.getElementById('btn-rebuy').classList.toggle('hidden', !(!sum.canOvertime && me && me.chips <= 0));
+      document.getElementById('host-showdown-controls').classList.toggle('hidden', !isHost);
+      document.getElementById('guest-showdown-wait').classList.toggle('hidden', isHost);
+      if (isHost) document.getElementById('btn-next-round').textContent = sum.canOvertime ? '🔥 開始延長賽發牌' : '🎴 開始下一局';
+    }
+
+    // =========================================================================
+    // 11. 分享、Toast、彈窗與初始化
+    // =========================================================================
+    function buildExternalBaseUrl() { try { const u = new URL(window.location.href); u.search = ''; return u.toString(); } catch (_) { return window.location.href; } }
+    function buildInviteUrl(code) { try { const u = new URL(window.location.href); u.search = ''; u.searchParams.set('room', code); return u.toString(); } catch (_) { return `?room=${code}`; } }
+    function buildFriendCardUrl() { try { const u = new URL(window.location.href); u.search = ''; u.searchParams.set('addFriend', profile.friendCode); u.searchParams.set('fname', profile.name); u.searchParams.set('favatar', profile.avatar); return u.toString(); } catch (_) { return `?addFriend=${profile.friendCode}`; } }
+
+    function copyTextFallback(text) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.left = '-9999px';
+        document.body.appendChild(ta); ta.focus(); ta.select();
+        document.execCommand('copy'); document.body.removeChild(ta);
+      } catch (_) { try { if (navigator.clipboard) navigator.clipboard.writeText(text); } catch (__) {} }
+    }
+
+    function copyLobbyBaseUrl() { SoundEngine.playClick(); copyTextFallback(buildExternalBaseUrl()); showToast('📌 已複製大廳固定網址！', 'success'); }
+    function copyInviteLink() { SoundEngine.playClick(); copyTextFallback(`🔪 線上四支刀開桌啦！房號【${currentRoomCode}】\n點連結直接進房：\n${buildInviteUrl(currentRoomCode)}`); showToast('📋 已複製邀請連結', 'success'); }
+    function copyRoomCodeOnly() { SoundEngine.playClick(); copyTextFallback(currentRoomCode); showToast(`📋 已複製房號：${currentRoomCode}`, 'success'); }
+    function copyMyFriendCode() { SoundEngine.playClick(); copyTextFallback(profile.friendCode); showToast(`📋 已複製我的好友碼：${profile.friendCode}`, 'success'); }
+    function copyFriendCardLink() { SoundEngine.playClick(); copyTextFallback(`我是 ${profile.avatar} ${profile.name}，加我四支刀好友！好友碼【${profile.friendCode}】\n${buildFriendCardUrl()}`); showToast('🔗 已複製個人好友名片連結', 'success'); }
+
+    function showToast(msg, type = 'info') {
+      const stack = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = `toast-item toast-${type}`; el.textContent = msg;
+      stack.appendChild(el); setTimeout(() => el.remove(), 3200);
+    }
+
+    function showBigBanner(title, sub) {
+      const box = document.getElementById('big-banner');
+      document.getElementById('big-banner-title').textContent = title;
+      document.getElementById('big-banner-sub').textContent = sub;
+      box.classList.remove('hidden'); setTimeout(() => box.classList.add('hidden'), 2600);
+    }
+
+    function showSeatBubble(playerId, text) {
+      const seat = document.getElementById('seat-' + playerId);
+      if (!seat) return;
+      const old = seat.querySelector('.speech-bubble'); if (old) old.remove();
+      const b = document.createElement('div'); b.className = 'speech-bubble'; b.textContent = text;
+      seat.appendChild(b); setTimeout(() => b.remove(), 3200);
+    }
+
+    function appendMiniChatLog(senderName, text) {
+      const log = document.getElementById('chat-log-mini'); if (!log) return;
+      log.classList.remove('hidden');
+      const row = document.createElement('div');
+      row.innerHTML = `<strong style="color:#fde68a;">${escapeHtml(senderName)}：</strong>${escapeHtml(text)}`;
+      log.appendChild(row); while (log.children.length > 20) log.removeChild(log.firstChild);
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function openModal(id) { SoundEngine.playClick(); document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    function openRulesModal() {
+      const r = getActiveRules();
+      document.getElementById('rules-live-summary').innerHTML =
+        `📌 <strong>本桌設定：</strong>底注 <strong>${r.ante}</strong> ｜ 單張 J/Q/K：<strong>${r.jqkMode === 'half' ? '半點 (0.5)' : '0 點'}</strong> ｜ 囉互比：<strong>${r.luoCompare === 'rank' ? 'QK > JK > JQ' : '全部平手'}</strong> ｜ 刁牌 <strong>${r.arrangeSec} 秒</strong>`;
+      openModal('modal-rules');
+    }
+
+    function openFriendsModal() { renderFriendsList(); openModal('modal-friends'); refreshFriendsOnline(); }
+
+    function openDiagModal() {
+      document.getElementById('diag-content').innerHTML = `
+        <div>• Firebase 雲端連線：<strong>${fbConnected ? '🟢 已連線' : '🔴 未連線'}</strong></div>
+        <div>• 資料庫位址：<strong>${FIREBASE_DB_URL}</strong></div>
+        <div>• 個人好友碼：<strong>${profile.friendCode}</strong></div>
+        <div>• 當前遊戲角色：<strong>${currentRoomCode ? (isHost ? `👑 房主（房號 ${currentRoomCode}）` : `😎 房客（房號 ${currentRoomCode}）`) : '尚未進房'}</strong></div>
+        ${lastConnError ? `<div style="color:#fca5a5; margin-top:4px;">• 最近異常原因：${escapeHtml(lastConnError)}</div>` : ''}
+      `;
+      openModal('modal-diag');
+    }
+
+    function toggleSfx() { profile.sfxOn = !profile.sfxOn; safeSetJSON(PROFILE_KEY, profile); updateAudioButtons(); if (profile.sfxOn) SoundEngine.playClick(); showToast(profile.sfxOn ? '🔊 已開啟情境音效' : '🔇 已靜音音效', 'info'); }
+    function toggleVoice() { profile.voiceOn = !profile.voiceOn; safeSetJSON(PROFILE_KEY, profile); updateAudioButtons(); if (profile.voiceOn) SoundEngine.speak('台灣中文語音已開啟', true); showToast(profile.voiceOn ? '🗣️ 已開啟台灣中文語音播報' : '🔇 已關閉語音播報', 'info'); }
+
+    function updateAudioButtons() {
+      const sfxBtn = document.getElementById('btn-toggle-sfx'), voiceBtn = document.getElementById('btn-toggle-voice');
+      sfxBtn.textContent = profile.sfxOn ? '🔊' : '🔇'; sfxBtn.classList.toggle('off', !profile.sfxOn); voiceBtn.classList.toggle('off', !profile.voiceOn);
+    }
+
+    function renderAvatarPicker() {
+      document.getElementById('avatar-picker').innerHTML = AVATARS.map(av =>
+        `<button class="avatar-opt ${profile.avatar === av ? 'selected' : ''}" onclick="selectAvatar('${av}')">${av}</button>`
+      ).join('');
+    }
+    function selectAvatar(av) { SoundEngine.playClick(); profile.avatar = av; safeSetJSON(PROFILE_KEY, profile); renderAvatarPicker(); publishUserPresence(); }
+    function onNicknameChange() { const val = document.getElementById('input-nickname').value.trim().slice(0, 12); if (val) { profile.name = val; safeSetJSON(PROFILE_KEY, profile); publishUserPresence(); } }
+
+    function bootstrapApp() {
+      document.getElementById('input-nickname').value = profile.name;
+      document.getElementById('home-friend-code').textContent = profile.friendCode;
+      renderAvatarPicker(); updateAudioButtons(); renderFriendsList();
+      switchView('home'); checkAndRenderRecoveryCard();
+
+      try {
+        const params = new URLSearchParams(window.location.search || '');
+        const addCode = sanitizeCode(params.get('addFriend') || '', 6);
+        if (addCode.length === 6) addFriendRecord(addCode, params.get('fname') || ('牌友 ' + addCode), params.get('favatar') || '😎');
+        const autoRoom = sanitizeCode(params.get('room') || '', 6);
+        if (autoRoom.length >= 4) {
+          document.getElementById('input-room-code').value = autoRoom;
+          showToast(`偵測到邀請房號【${autoRoom}】，可直接按「加入牌桌」！`, 'info');
+        }
+      } catch (_) {}
+
+      initFirebase();
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootstrapApp);
+    else bootstrapApp();
+  </script>
+</body>
+</html>
