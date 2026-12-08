@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>線上四支刀 Firebase 雲端語音版 v6</title>
   <!-- 載入 Firebase Realtime Database SDK（支援手機瀏覽器與 LINE 內建瀏覽器穩定連線） -->
-  <script src="[https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js](https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js)"></script>
-  <script src="[https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js](https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js)"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <style>
     :root {
       --bg-deep: #061b12;
@@ -2319,7 +2319,8 @@
     function openDiagModal() {
       document.getElementById('diag-content').innerHTML = `
         <div>• Firebase 雲端連線：<strong>${fbConnected ? '🟢 已連線' : '🔴 未連線'}</strong></div>
-        <div>• 資料庫位址：<strong>${FIREBASE_DB_URL}</strong></div>
+        <div>• 資料庫位址：const FIREBASE_DB_URL = 'https://knife-2d064-default-rtdb.firebaseio.com';
+
         <div>• 個人好友碼：<strong>${profile.friendCode}</strong></div>
         <div>• 當前遊戲角色：<strong>${currentRoomCode ? (isHost ? `👑 房主（房號 ${currentRoomCode}）` : `😎 房客（房號 ${currentRoomCode}）`) : '尚未進房'}</strong></div>
         ${lastConnError ? `<div style="color:#fca5a5; margin-top:4px;">• 最近異常原因：${escapeHtml(lastConnError)}</div>` : ''}
