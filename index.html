@@ -3,22 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>線上四支刀 Firebase 雲端語音版 v6</title>
-  <!-- 載入 Firebase Realtime Database SDK（支援手機瀏覽器與 LINE 內建瀏覽器穩定連線） -->
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <title>線上四支刀</title>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <style>
     :root {
-      --bg-deep: #061b12;
-      --bg-felt: #0a2c1d;
-      --bg-panel: rgba(10, 39, 27, 0.95);
+      --bg-deep: #05160e;
+      --bg-felt: #0a2b1c;
+      --bg-panel: rgba(9, 36, 25, 0.94);
       --border-felt: rgba(52, 211, 153, 0.28);
-      --border-gold: rgba(245, 197, 66, 0.5);
+      --border-gold: rgba(245, 197, 66, 0.55);
       --text-main: #f8fafc;
       --text-sub: #a7f3d0;
       --gold: #f5c542;
       --emerald: #10b981;
-      --danger: #d92d20;
+      --danger: #e11d48;
       --sky: #38bdf8;
       --sky-bg: rgba(12, 74, 110, 0.94);
       --radius-lg: 18px;
@@ -31,8 +30,9 @@
     }
 
     html, body {
-      background: #061b12;
-      background-image: radial-gradient(circle at 50% 0%, #155237 0%, #0a2c1d 52%, #04120c 100%);
+      background: #05160e;
+      background-image:
+        radial-gradient(ellipse at 50% 0%, #175c3e 0%, #0b3020 46%, #04120c 100%);
       color: var(--text-main);
       margin: 0;
       padding: 0;
@@ -44,37 +44,46 @@
     }
 
     .hidden { display: none !important; }
-    button, input, textarea { font-family: inherit; color: inherit; }
+    button, input, textarea, select { font-family: inherit; color: inherit; }
     button {
       cursor: pointer; border: none; outline: none;
-      transition: transform 0.12s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+      transition: transform 0.12s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
       user-select: none; -webkit-user-select: none;
     }
-    button:active:not(:disabled) { transform: scale(0.96); }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button:active:not(:disabled) { transform: scale(0.95); }
+    button:disabled { opacity: 0.42; cursor: not-allowed; }
 
-    input, textarea {
-      background: rgba(4, 18, 12, 0.94);
+    input, textarea, select {
+      background: rgba(4, 18, 12, 0.95);
       border: 1.5px solid rgba(52, 211, 153, 0.36);
       border-radius: var(--radius-md);
-      color: #ffffff; padding: 11px 13px; font-size: 15px; width: 100%; outline: none;
+      color: #ffffff;
+      padding: 11px 13px;
+      font-size: 15px;
+      width: 100%;
+      outline: none;
     }
-    input:focus, textarea:focus { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(245, 197, 66, 0.24); }
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 2px rgba(245, 197, 66, 0.24);
+    }
 
+    /* 頂部狀態列 */
     .topbar {
       position: sticky; top: 0; z-index: 40;
-      background: rgba(5, 20, 14, 0.96);
+      background: rgba(4, 18, 12, 0.96);
       backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border-gold); padding: 8px 10px;
+      border-bottom: 1px solid var(--border-gold);
+      padding: 8px 10px;
     }
     .topbar-inner { max-width: 520px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
     .brand-block { display: flex; align-items: center; gap: 6px; min-width: 0; }
-    .brand-title { font-size: 15px; font-weight: 900; color: var(--gold); letter-spacing: 0.4px; white-space: nowrap; }
+    .brand-title { font-size: 16px; font-weight: 900; color: var(--gold); letter-spacing: 0.5px; white-space: nowrap; }
 
     .conn-pill {
       display: inline-flex; align-items: center; gap: 5px; padding: 4px 8px; border-radius: 999px;
       background: rgba(14, 46, 33, 0.96); border: 1px solid rgba(110, 231, 183, 0.3);
-      font-size: 11px; font-weight: 700; color: #d1fae5; white-space: nowrap; max-width: 132px; overflow: hidden; text-overflow: ellipsis;
+      font-size: 11px; font-weight: 700; color: #d1fae5; white-space: nowrap; max-width: 126px; overflow: hidden; text-overflow: ellipsis;
     }
     .status-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
     .dot-green { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
@@ -86,17 +95,19 @@
     .icon-btn {
       height: 34px; min-width: 34px; padding: 0 8px; border-radius: 10px;
       background: rgba(15, 52, 37, 0.95); border: 1px solid rgba(52, 211, 153, 0.32);
-      color: #ecfdf5; font-size: 14px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; gap: 3px; position: relative;
+      color: #ecfdf5; font-size: 14px; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center; gap: 3px; position: relative;
     }
-    .icon-btn.off { opacity: 0.45; border-color: rgba(148, 163, 184, 0.3); }
+    .icon-btn.off { opacity: 0.42; border-color: rgba(148, 163, 184, 0.3); }
     .badge-dot {
       position: absolute; top: -3px; right: -3px; min-width: 15px; height: 15px; padding: 0 4px; border-radius: 999px;
       background: #ef4444; color: #fff; font-size: 10px; font-weight: 900; display: inline-flex; align-items: center; justify-content: center;
     }
 
-    .app-main { max-width: 520px; margin: 0 auto; padding: 12px 12px calc(144px + env(safe-area-inset-bottom, 0px)); }
-    .panel { background: var(--bg-panel); border: 1px solid var(--border-felt); border-radius: var(--radius-lg); padding: 14px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38); }
-    .panel-gold { border-color: var(--border-gold); background: linear-gradient(180deg, rgba(16, 54, 38, 0.96), rgba(8, 30, 21, 0.96)); }
+    /* 主容器 */
+    .app-main { max-width: 520px; margin: 0 auto; padding: 12px 12px calc(150px + env(safe-area-inset-bottom, 0px)); }
+    .panel { background: var(--bg-panel); border: 1px solid var(--border-felt); border-radius: var(--radius-lg); padding: 14px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42); }
+    .panel-gold { border-color: var(--border-gold); background: linear-gradient(180deg, rgba(16, 56, 39, 0.96), rgba(8, 29, 20, 0.96)); }
     .recovery-card { background: linear-gradient(135deg, rgba(6, 95, 70, 0.96), rgba(4, 120, 87, 0.96)); border: 2px solid #34d399; border-radius: var(--radius-lg); padding: 14px; box-shadow: 0 10px 26px rgba(16, 185, 129, 0.3); }
 
     .stack { display: flex; flex-direction: column; gap: 12px; }
@@ -106,6 +117,7 @@
     .row-wrap { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 
     .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 12px 14px; border-radius: var(--radius-md); font-size: 14px; font-weight: 800; text-align: center; min-height: 44px; }
     .btn-sm { padding: 7px 11px; font-size: 12px; border-radius: 10px; min-height: 34px; }
@@ -114,37 +126,53 @@
     .btn-gold { background: linear-gradient(135deg, #fde047 0%, #f59e0b 100%); color: #1c1917; box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35); }
     .btn-emerald { background: linear-gradient(135deg, #10b981 0%, #047857 100%); color: #ffffff; border: 1px solid rgba(110, 231, 183, 0.45); }
     .btn-dark { background: rgba(14, 48, 34, 0.96); color: #d1fae5; border: 1px solid rgba(52, 211, 153, 0.34); }
-    .btn-danger { background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%); color: #ffffff; border: 1px solid rgba(252, 165, 165, 0.4); }
+    .btn-danger { background: linear-gradient(135deg, #e11d48 0%, #9f1239 100%); color: #ffffff; border: 1px solid rgba(253, 164, 175, 0.4); }
     .btn-sky { background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color: #ffffff; border: 1px solid rgba(125, 211, 252, 0.45); }
+    .btn-purple { background: linear-gradient(135deg, #9333ea 0%, #6b21a8 100%); color: #ffffff; border: 1px solid rgba(216, 180, 254, 0.45); }
 
-    .opt-btn.active { background: var(--gold); color: #1c1917; border-color: #fde68a; }
+    .opt-btn.active { background: var(--gold); color: #1c1917; border-color: #fde68a; font-weight: 900; }
     .section-title { font-size: 14px; font-weight: 900; color: var(--gold); margin: 0; }
-    .muted { font-size: 12px; color: var(--text-sub); opacity: 0.88; }
+    .muted { font-size: 12px; color: var(--text-sub); opacity: 0.85; }
 
     .tag { display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 800; white-space: nowrap; }
     .tag-gold { background: rgba(245, 197, 66, 0.22); color: #fde68a; border: 1px solid rgba(245, 197, 66, 0.5); }
     .tag-green { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.45); }
     .tag-sky { background: rgba(56, 189, 248, 0.2); color: #bae6fd; border: 1px solid rgba(56, 189, 248, 0.45); }
     .tag-red { background: rgba(239, 68, 68, 0.24); color: #fecaca; border: 1px solid rgba(239, 68, 68, 0.5); }
-    .tag-luo { background: linear-gradient(135deg, rgba(234, 88, 12, 0.52), rgba(245, 158, 11, 0.52)); color: #fef08a; border: 1px solid #fbbf24; }
+    .tag-luo { background: linear-gradient(135deg, rgba(234, 88, 12, 0.58), rgba(245, 158, 11, 0.58)); color: #fef08a; border: 1px solid #fbbf24; }
+    .tag-king { background: linear-gradient(135deg, rgba(168, 85, 247, 0.65), rgba(236, 72, 153, 0.65)); color: #fdf4ff; border: 1px solid #f0abfc; box-shadow: 0 0 10px rgba(217, 70, 239, 0.45); }
 
-    .hero-box { text-align: center; padding: 4px 4px 0; }
-    .hero-title { font-size: 24px; font-weight: 900; color: var(--gold); margin: 0; text-shadow: 0 2px 12px rgba(245, 197, 66, 0.28); }
-    .hero-sub { font-size: 12.5px; color: var(--text-sub); margin: 4px 0 0; }
+    /* 首頁大廳 */
+    .hero-box { text-align: center; padding: 10px 4px 4px; }
+    .hero-emblem { font-size: 42px; line-height: 1; margin-bottom: 4px; filter: drop-shadow(0 4px 12px rgba(245, 197, 66, 0.4)); }
+    .hero-title { font-size: 28px; font-weight: 900; color: var(--gold); margin: 0; letter-spacing: 2px; text-shadow: 0 2px 14px rgba(245, 197, 66, 0.35); }
 
     .avatar-strip { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
     .avatar-strip::-webkit-scrollbar { display: none; }
-    .avatar-opt { width: 40px; height: 40px; border-radius: 12px; background: rgba(6, 24, 17, 0.94); border: 1.5px solid rgba(52, 211, 153, 0.25); font-size: 20px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; }
+    .avatar-opt { width: 42px; height: 42px; border-radius: 12px; background: rgba(6, 24, 17, 0.94); border: 1.5px solid rgba(52, 211, 153, 0.25); font-size: 21px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; }
     .avatar-opt.selected { background: rgba(245, 197, 66, 0.22); border-color: var(--gold); box-shadow: 0 0 0 2px rgba(245, 197, 66, 0.28); }
 
-    .code-display { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 28px; font-weight: 900; letter-spacing: 5px; color: var(--gold); text-align: center; padding: 8px 12px; background: rgba(4, 18, 12, 0.92); border: 1.5px dashed rgba(245, 197, 66, 0.55); border-radius: var(--radius-md); }
+    .code-display { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 30px; font-weight: 900; letter-spacing: 6px; color: var(--gold); text-align: center; padding: 10px 12px; background: rgba(4, 18, 12, 0.92); border: 1.5px dashed rgba(245, 197, 66, 0.55); border-radius: var(--radius-md); }
     .friend-code-box { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: rgba(5, 21, 15, 0.88); border: 1px solid rgba(245, 197, 66, 0.36); border-radius: var(--radius-md); padding: 9px 12px; }
     .friend-code-val { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 17px; font-weight: 900; letter-spacing: 2px; color: var(--gold); }
-    .rule-pill-box { background: rgba(4, 19, 13, 0.88); border: 1px solid rgba(245, 197, 66, 0.38); border-radius: 10px; padding: 8px 10px; font-size: 12px; color: #fef3c7; }
     .error-box { background: rgba(127, 29, 29, 0.9); border: 1px solid rgba(248, 113, 113, 0.65); border-radius: var(--radius-md); padding: 10px 12px; font-size: 12.5px; color: #fee2e2; line-height: 1.5; }
 
-    .table-header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; padding: 10px 12px; }
-    .pot-val { font-size: 20px; font-weight: 900; color: var(--gold); }
+    /* 牌局進度條與表頭 */
+    .match-strip {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: rgba(4, 20, 14, 0.92); border: 1px solid rgba(245, 197, 66, 0.35);
+      border-radius: 12px; padding: 6px 11px; font-size: 11.5px; font-weight: 800; color: #fde68a;
+    }
+    .final-hand-pill {
+      background: #dc2626; color: #fff; padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 900;
+      animation: pulseUrgent 1s infinite;
+    }
+    @keyframes pulseUrgent { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+
+    .table-header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; padding: 10px 12px; position: relative; }
+    .pot-box { transition: transform 0.2s ease, filter 0.2s ease; display: inline-block; }
+    .pot-box.pot-pulse { transform: scale(1.16); filter: drop-shadow(0 0 12px rgba(245, 197, 66, 0.9)); }
+    .pot-val { font-size: 21px; font-weight: 900; color: var(--gold); }
     .chips-val { font-size: 17px; font-weight: 900; color: #ffffff; }
     .phase-pill { padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 900; background: rgba(245, 197, 66, 0.18); color: #fde68a; border: 1px solid rgba(245, 197, 66, 0.5); text-align: center; }
 
@@ -153,48 +181,150 @@
     .spectator-bar::-webkit-scrollbar { display: none; }
     .spectator-chip { position: relative; display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px; border-radius: 999px; background: rgba(12, 74, 110, 0.88); border: 1px solid rgba(56, 189, 248, 0.45); font-size: 11.5px; font-weight: 700; color: #e0f2fe; white-space: nowrap; flex-shrink: 0; }
 
-    .seat-card { position: relative; background: rgba(9, 34, 24, 0.95); border: 1px solid rgba(52, 211, 153, 0.28); border-radius: var(--radius-md); padding: 9px 10px; min-width: 0; }
-    .seat-card.turn-active { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(245, 197, 66, 0.38); background: rgba(18, 58, 41, 0.96); }
+    /* 座位卡片 */
+    .seat-card {
+      position: relative; background: rgba(9, 34, 24, 0.95); border: 1.5px solid rgba(52, 211, 153, 0.28);
+      border-radius: var(--radius-md); padding: 9px 10px; min-width: 0;
+      transition: transform 0.15s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    .seat-card.clickable { cursor: pointer; }
+    .seat-card.clickable:active { transform: scale(0.97); }
+    .seat-card.turn-active { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(245, 197, 66, 0.42), 0 0 18px rgba(245, 197, 66, 0.2); background: rgba(18, 58, 41, 0.96); }
     .seat-card.is-me { border-color: rgba(110, 231, 183, 0.65); }
+    .seat-card.winner-glow { border-color: #fde047 !important; box-shadow: 0 0 0 2px #fde047, 0 0 24px rgba(250, 204, 21, 0.65) !important; animation: winPulse 1.2s ease-in-out infinite; }
+    @keyframes winPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.02); } }
     .seat-card.dimmed { opacity: 0.56; }
     .seat-name { font-size: 12.5px; font-weight: 800; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .mini-backs { display: inline-flex; gap: 2px; }
     .mini-back { width: 10px; height: 15px; border-radius: 2px; background: linear-gradient(135deg, #1d4ed8, #1e3a8a); border: 1px solid #93c5fd; }
 
+    /* 撲克牌（含鬼牌專屬造型與發牌動畫） */
     .poker-card {
-      width: 68px; height: 98px; background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+      width: 70px; height: 100px; background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
       border: 2px solid #cbd5e1; border-radius: 11px; padding: 5px 6px;
       display: flex; flex-direction: column; justify-content: space-between;
-      box-shadow: 0 5px 14px rgba(0, 0, 0, 0.45); position: relative; cursor: pointer; user-select: none;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.48); position: relative; cursor: pointer; user-select: none;
       transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+      animation: dealCardIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) backwards;
     }
-    .poker-card.sm { width: 42px; height: 60px; padding: 3px 4px; border-radius: 7px; cursor: default; }
+    @keyframes dealCardIn {
+      from { opacity: 0; transform: translateY(-18px) scale(0.86); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .poker-card.sm { width: 44px; height: 62px; padding: 3px 4px; border-radius: 7px; cursor: default; animation: none; }
     .poker-card.red { color: #d92d20; }
     .poker-card.black { color: #111827; }
-    .poker-card.selected { transform: translateY(-10px) scale(1.05); border-color: #f59e0b; box-shadow: 0 0 0 3px rgba(245, 197, 66, 0.65), 0 10px 20px rgba(0, 0, 0, 0.55); }
+    .poker-card.joker-red {
+      background: linear-gradient(160deg, #fff1f2 0%, #ffe4e6 50%, #fef08a 100%);
+      border-color: #f43f5e; color: #be123c;
+      box-shadow: 0 0 12px rgba(244, 63, 94, 0.45), 0 6px 14px rgba(0,0,0,0.45);
+    }
+    .poker-card.joker-black {
+      background: linear-gradient(160deg, #f5f3ff 0%, #ede9fe 55%, #dbeafe 100%);
+      border-color: #8b5cf6; color: #4c1d95;
+      box-shadow: 0 0 12px rgba(139, 92, 246, 0.45), 0 6px 14px rgba(0,0,0,0.45);
+    }
+    .poker-card.selected {
+      transform: translateY(-10px) scale(1.06); border-color: #f59e0b;
+      box-shadow: 0 0 0 3px rgba(245, 197, 66, 0.7), 0 10px 22px rgba(0, 0, 0, 0.58);
+    }
 
     .card-corner { display: flex; flex-direction: column; align-items: center; line-height: 1; align-self: flex-start; }
-    .card-rank { font-size: 19px; font-weight: 900; letter-spacing: -0.5px; }
-    .poker-card.sm .card-rank { font-size: 12.5px; }
+    .card-rank { font-size: 18px; font-weight: 900; letter-spacing: -0.5px; }
+    .poker-card.joker-red .card-rank, .poker-card.joker-black .card-rank { font-size: 12px; }
+    .poker-card.sm .card-rank { font-size: 12px; }
+    .poker-card.sm.joker-red .card-rank, .poker-card.sm.joker-black .card-rank { font-size: 9px; }
     .card-suit-sm { font-size: 13px; }
     .poker-card.sm .card-suit-sm { font-size: 9.5px; }
     .card-center-suit { font-size: 30px; line-height: 1; text-align: center; align-self: center; margin-top: -6px; }
     .poker-card.sm .card-center-suit { font-size: 17px; margin-top: -3px; }
+
+    /* 觸控咪牌（搓牌）專區 */
+    .peek-stage {
+      background: radial-gradient(circle at 50% 40%, rgba(16, 65, 45, 0.92), rgba(5, 22, 16, 0.96));
+      border: 1.5px solid var(--border-gold);
+      border-radius: 16px;
+      padding: 14px 10px;
+      text-align: center;
+    }
+    .peek-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 92px);
+      justify-content: center;
+      gap: 16px 22px;
+      margin: 14px auto;
+    }
+    .peek-slot {
+      width: 92px; height: 132px;
+      position: relative;
+      border-radius: 13px;
+      overflow: hidden;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
+      cursor: grab;
+    }
+    .peek-slot:active { cursor: grabbing; }
+    .peek-under {
+      position: absolute; inset: 0;
+      display: flex; align-items: stretch; justify-content: stretch;
+    }
+    .peek-under .poker-card {
+      width: 100%; height: 100%; animation: none; cursor: default; padding: 8px 9px; border-radius: 13px;
+    }
+    .peek-under .card-rank { font-size: 24px; }
+    .peek-under .joker-red .card-rank, .peek-under .joker-black .card-rank { font-size: 16px; }
+    .peek-under .card-suit-sm { font-size: 16px; }
+    .peek-under .card-center-suit { font-size: 40px; }
+    .peek-cover {
+      position: absolute; inset: 0; z-index: 3;
+      border-radius: 13px;
+      background:
+        repeating-linear-gradient(45deg, rgba(255,255,255,0.06) 0, rgba(255,255,255,0.06) 6px, transparent 6px, transparent 12px),
+        linear-gradient(145deg, #1e3a8a 0%, #172554 55%, #0f172a 100%);
+      border: 2.5px solid #fbbf24;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+      color: #fde68a; font-weight: 900; font-size: 12px;
+      box-shadow: inset 0 0 18px rgba(0,0,0,0.55);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+    }
+    .peek-cover.dragging { transition: none; }
+    .peek-cover.revealed { transform: translateY(-115%) rotate(-6deg); opacity: 0; pointer-events: none; }
+    .peek-arrow { font-size: 18px; animation: floatUp 1.3s ease-in-out infinite; }
+    @keyframes floatUp { 0%, 100% { transform: translateY(2px); } 50% { transform: translateY(-4px); } }
 
     .hand-zone { background: rgba(5, 22, 16, 0.88); border: 1.5px solid rgba(52, 211, 153, 0.3); border-radius: var(--radius-md); padding: 10px 12px; }
     .hand-zone.back-zone { border-color: rgba(245, 197, 66, 0.5); }
     .hand-zone.foul { border-color: #ef4444; background: rgba(127, 29, 29, 0.4); }
     .cards-row { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 8px; }
 
-    .timer-track { width: 100%; height: 6px; background: rgba(255, 255, 255, 0.12); border-radius: 999px; overflow: hidden; }
-    .timer-fill { height: 100%; background: linear-gradient(90deg, #10b981, #f5c542); width: 100%; transition: width 0.35s linear; }
+    .timer-track { width: 100%; height: 7px; background: rgba(255, 255, 255, 0.12); border-radius: 999px; overflow: hidden; }
+    .timer-fill { height: 100%; background: linear-gradient(90deg, #10b981, #f5c542); width: 100%; transition: width 0.25s linear; }
     .timer-fill.urgent { background: linear-gradient(90deg, #f97316, #ef4444); }
 
+    /* 開牌與總結算 */
     .showdown-card { background: rgba(5, 22, 16, 0.92); border: 1px solid rgba(52, 211, 153, 0.28); border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
-    .showdown-card.winner { border-color: #f5c542; background: rgba(120, 53, 15, 0.28); }
-    .showdown-card.survivor { border-color: #38bdf8; background: rgba(12, 74, 110, 0.28); }
+    .showdown-card.winner { border-color: #f5c542; background: rgba(120, 53, 15, 0.32); box-shadow: 0 0 16px rgba(245, 197, 66, 0.22); }
+    .showdown-card.survivor { border-color: #38bdf8; background: rgba(12, 74, 110, 0.3); }
     .showdown-card.eliminated { opacity: 0.78; border-color: rgba(248, 113, 113, 0.4); }
 
+    .auto-next-bar {
+      background: rgba(6, 30, 21, 0.95); border: 1.5px solid rgba(245, 197, 66, 0.55);
+      border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px;
+    }
+
+    .rank-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: rgba(5, 22, 16, 0.92); border: 1px solid rgba(52, 211, 153, 0.3);
+      border-radius: 14px; padding: 11px 12px;
+    }
+    .rank-row.rank-1 { border-color: #fde047; background: linear-gradient(135deg, rgba(120, 53, 15, 0.45), rgba(6, 35, 24, 0.94)); }
+    .net-pos { color: #4ade80; font-weight: 900; font-size: 16px; }
+    .net-neg { color: #fb7185; font-weight: 900; font-size: 16px; }
+    .net-zero { color: #cbd5e1; font-weight: 900; font-size: 16px; }
+
+    /* 氣泡與飛行特效層 */
     .speech-bubble {
       position: absolute; bottom: calc(100% + 4px); left: 50%; transform: translateX(-50%);
       background: #fef3c7; color: #1c1917; font-size: 11.5px; font-weight: 800; padding: 4px 9px; border-radius: 12px;
@@ -203,6 +333,30 @@
     }
     @keyframes popBubble { from { opacity: 0; transform: translate(-50%, 6px) scale(0.9); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
 
+    .fx-layer { position: fixed; inset: 0; pointer-events: none; z-index: 90; overflow: hidden; }
+    .fly-chip {
+      position: fixed; width: 24px; height: 24px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fef08a, #f59e0b 65%, #b45309 100%);
+      border: 2px dashed #fffbeb; box-shadow: 0 3px 10px rgba(0,0,0,0.5);
+      display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 900; color: #451a03;
+      transition: transform 0.58s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.58s ease;
+    }
+    .fly-prop {
+      position: fixed; font-size: 32px; z-index: 95;
+      filter: drop-shadow(0 6px 12px rgba(0,0,0,0.5));
+      transition: transform 0.62s cubic-bezier(0.2, 0.9, 0.3, 1.15), opacity 0.25s ease;
+    }
+    .prop-burst {
+      position: fixed; font-size: 46px; z-index: 96; pointer-events: none;
+      animation: burstPop 0.72s ease-out forwards;
+    }
+    @keyframes burstPop {
+      0% { transform: translate(-50%, -50%) scale(0.5); opacity: 1; }
+      45% { transform: translate(-50%, -50%) scale(1.38) rotate(10deg); opacity: 1; }
+      100% { transform: translate(-50%, -65%) scale(1.7); opacity: 0; }
+    }
+
+    /* 底部聊天列、彈窗、Toast */
     .chat-dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 35; background: rgba(5, 21, 15, 0.97); border-top: 1px solid var(--border-gold); padding: 7px 10px calc(8px + env(safe-area-inset-bottom, 0px)); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
     .chat-dock-inner { max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: 6px; }
     .taunt-strip { display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
@@ -226,25 +380,31 @@
     .big-banner { position: fixed; top: 34%; left: 50%; transform: translate(-50%, -50%); z-index: 75; width: calc(100% - 32px); max-width: 380px; background: linear-gradient(135deg, rgba(120, 53, 15, 0.97), rgba(180, 83, 9, 0.97)); border: 2px solid #fde047; border-radius: 20px; padding: 18px 16px; text-align: center; box-shadow: 0 18px 45px rgba(0, 0, 0, 0.72); pointer-events: none; }
     .big-banner-title { font-size: 22px; font-weight: 900; color: #fef08a; }
     .big-banner-sub { font-size: 13px; font-weight: 700; color: #ffffff; margin-top: 4px; }
+
+    .setting-label { font-size: 12.5px; font-weight: 800; color: #a7f3d0; flex-shrink: 0; }
+    .prop-btn { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 10px 6px; border-radius: 12px; background: rgba(14, 48, 34, 0.96); border: 1px solid rgba(52, 211, 153, 0.34); font-size: 11px; font-weight: 800; }
+    .prop-btn span.emoji { font-size: 24px; line-height: 1; }
   </style>
 </head>
 <body>
+  <div id="fx-layer" class="fx-layer"></div>
+
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand-block">
         <span class="brand-title">🔪 四支刀</span>
-        <button class="conn-pill" onclick="openDiagModal()" title="點擊查看連線診斷">
+        <button class="conn-pill" onclick="openDiagModal()" title="連線狀態">
           <span id="conn-dot" class="status-dot dot-yellow"></span>
-          <span id="conn-label">雲端連線中</span>
+          <span id="conn-label">連線中</span>
         </button>
       </div>
       <div class="topbar-tools">
-        <button class="icon-btn" onclick="manualReconnect()" title="重連同步">🔄</button>
+        <button class="icon-btn" onclick="manualReconnect()" title="重新同步">🔄</button>
         <button class="icon-btn" onclick="openFriendsModal()" title="好友清單">
           👥<span id="friend-online-badge" class="badge-dot hidden">0</span>
         </button>
-        <button id="btn-toggle-sfx" class="icon-btn" onclick="toggleSfx()" title="音效開關">🔊</button>
-        <button id="btn-toggle-voice" class="icon-btn" onclick="toggleVoice()" title="台灣中文語音播報開關">🗣️</button>
+        <button id="btn-toggle-sfx" class="icon-btn" onclick="toggleSfx()" title="音效與震動">🔊</button>
+        <button id="btn-toggle-voice" class="icon-btn" onclick="toggleVoice()" title="語音播報">🗣️</button>
         <button class="icon-btn" onclick="openRulesModal()" title="規則速查">📖</button>
       </div>
     </div>
@@ -257,21 +417,19 @@
   </div>
 
   <main class="app-main">
-    <!-- 1. 首頁大廳 -->
+    <!-- ==================== 1. 首頁大廳（精簡清爽版） ==================== -->
     <section id="view-home" class="stack">
       <div class="hero-box">
-        <h1 class="hero-title">線上四支刀 雲端版 v6</h1>
-        <p class="hero-sub">Firebase 即時同步・J/Q/K 是囉・斷線一鍵回桌</p>
+        <div class="hero-emblem">🔪</div>
+        <h1 class="hero-title">線上四支刀</h1>
       </div>
 
       <div id="session-recovery-card" class="recovery-card stack-sm hidden">
         <div class="row-between">
-          <strong id="recovery-title" style="font-size:14.5px; color:#fef08a;">🔄 偵測到進行中的牌局（房號 ----）</strong>
+          <strong id="recovery-title" style="font-size:14.5px; color:#fef08a;">🔄 偵測到進行中的牌局</strong>
           <span id="recovery-role-tag" class="tag tag-gold">房主</span>
         </div>
-        <div id="recovery-desc" style="font-size:12px; color:#ecfdf5;">
-          系統已自動保存你的牌桌進度，點擊下方即可無縫回到剛剛的牌局！
-        </div>
+        <div id="recovery-desc" style="font-size:12px; color:#ecfdf5;"></div>
         <div class="grid-2">
           <button class="btn btn-sm btn-gold" onclick="recoverSavedSession()">⚡ 立即回到牌桌</button>
           <button class="btn btn-sm btn-dark" onclick="discardSavedSession()">🗑️ 放棄舊局</button>
@@ -280,88 +438,60 @@
 
       <div class="panel panel-gold stack-sm">
         <div class="row-between">
-          <h2 class="section-title">🪪 我的牌咖名片</h2>
-          <span class="tag tag-green" id="social-status-tag">雲端通道連線中</span>
+          <h2 class="section-title">🪪 我的名片</h2>
+          <span class="tag tag-green" id="social-status-tag">連線中</span>
         </div>
-
-        <div>
-          <div class="muted" style="margin-bottom:5px;">選擇頭像</div>
-          <div id="avatar-picker" class="avatar-strip"></div>
-        </div>
-
-        <div>
-          <div class="muted" style="margin-bottom:5px;">顯示暱稱</div>
-          <input id="input-nickname" type="text" maxlength="12" placeholder="輸入你的暱稱（例如：阿倫）" oninput="onNicknameChange()" />
-        </div>
-
+        <div id="avatar-picker" class="avatar-strip"></div>
+        <input id="input-nickname" type="text" maxlength="12" placeholder="輸入顯示暱稱" oninput="onNicknameChange()" />
         <div class="friend-code-box">
           <div>
-            <div class="muted" style="font-size:11px;">永久 6 碼個人好友碼</div>
+            <div class="muted" style="font-size:11px;">好友碼</div>
             <div id="home-friend-code" class="friend-code-val">------</div>
           </div>
           <div class="row">
             <button class="btn btn-sm btn-dark" onclick="copyMyFriendCode()">📋 複製</button>
-            <button class="btn btn-sm btn-gold" onclick="copyFriendCardLink()">🔗 名片連結</button>
+            <button class="btn btn-sm btn-gold" onclick="copyFriendCardLink()">🔗 名片</button>
           </div>
         </div>
       </div>
 
       <div class="panel stack-sm">
-        <h2 class="section-title">🏠 開桌當房主（支援單機加電腦測試）</h2>
-        <button class="btn btn-gold btn-full" onclick="createRoom()">🎴 建立新房間（可單機加電腦）</button>
-        <div class="muted" style="text-align:center;">
-          💡 開好房後可調底注與「囉」細則，也能點「🤖 新增電腦玩家」馬上試打！
-        </div>
-      </div>
-
-      <div class="panel stack-sm">
-        <h2 class="section-title">🚪 加入朋友房間（開打中可觀戰候位）</h2>
-        <div class="row">
-          <input id="input-room-code" type="text" maxlength="6" placeholder="輸入 4 碼房號（如 A8K2）" style="text-transform:uppercase; font-weight:900; letter-spacing:2px; text-align:center;" />
-          <button class="btn btn-emerald" style="flex-shrink:0; min-width:104px;" onclick="joinRoomFromInput()">加入牌桌</button>
+        <button class="btn btn-gold btn-full" style="font-size:16px; min-height:50px;" onclick="createRoom()">🎴 建立新房間</button>
+        <div class="row" style="margin-top:2px;">
+          <input id="input-room-code" type="text" maxlength="6" placeholder="輸入 4 碼房號" style="text-transform:uppercase; font-weight:900; letter-spacing:2px; text-align:center;" />
+          <button class="btn btn-emerald" style="flex-shrink:0; min-width:104px;" onclick="joinRoomFromInput()">加入房間</button>
         </div>
         <div id="join-error-box" class="error-box hidden"></div>
       </div>
 
-      <div class="panel stack-sm">
-        <h2 class="section-title">📌 讓朋友也能隨時自己開局</h2>
-        <div class="grid-2">
-          <button class="btn btn-sm btn-emerald" onclick="copyLobbyBaseUrl()">📌 複製大廳固定網址</button>
-          <button class="btn btn-sm btn-dark" onclick="openFriendsModal()">👥 開啟好友清單</button>
-        </div>
+      <div class="grid-2">
+        <button class="btn btn-sm btn-dark" onclick="copyLobbyBaseUrl()">📌 複製大廳網址</button>
+        <button class="btn btn-sm btn-dark" onclick="openFriendsModal()">👥 好友清單</button>
       </div>
     </section>
 
-    <!-- 2. 房間等候大廳 -->
+    <!-- ==================== 2. 房間等候大廳 ==================== -->
     <section id="view-lobby" class="stack hidden">
       <div class="panel panel-gold stack-sm">
         <div class="row-between">
           <span class="tag tag-gold" id="lobby-role-tag">👑 房主</span>
           <button class="btn btn-xs btn-danger" onclick="leaveRoom()">🚪 離開房間</button>
         </div>
-
-        <div class="muted" style="text-align:center;">房間代碼（報給朋友或點下方複製連結）</div>
         <div id="lobby-room-code" class="code-display">----</div>
-
         <div class="grid-2">
-          <button class="btn btn-sm btn-gold" onclick="copyInviteLink()">🔗 複製 LINE 邀請連結</button>
-          <button class="btn btn-sm btn-dark" onclick="copyRoomCodeOnly()">📋 只複製房號</button>
-        </div>
-
-        <div id="wakelock-hint" class="muted" style="text-align:center; font-size:11px;">
-          🛡️ Firebase 雲端即時同步中，切去 LINE 貼連結再回來也不會斷線！
+          <button class="btn btn-sm btn-gold" onclick="copyInviteLink()">🔗 複製邀請連結</button>
+          <button class="btn btn-sm btn-dark" onclick="copyRoomCodeOnly()">📋 複製房號</button>
         </div>
       </div>
 
+      <!-- 精簡房主開桌設定面板 -->
       <div class="panel stack-sm">
-        <h3 class="section-title">⚙️ 本桌規則設定（全桌即時同步）</h3>
-        <div class="rule-pill-box">
-          🔥 <strong>「囉」與雙壓規則：</strong><strong>J+Q / J+K / Q+K</strong> 皆為「囉」（大於 9.5 點、小於對子）。<strong>前贏後輸必進延長賽</strong>，必須被同一位對手前後雙壓才算輸！
-        </div>
+        <h3 class="section-title">⚙️ 開桌設定</h3>
 
         <div class="row-between">
-          <span class="muted">每局底注</span>
-          <div class="row">
+          <span class="setting-label">底注</span>
+          <div class="row" style="gap:5px;">
+            <button class="btn btn-xs btn-dark opt-btn ante-btn" data-ante="10" onclick="hostUpdateRule('ante', 10)">10</button>
             <button class="btn btn-xs btn-dark opt-btn ante-btn" data-ante="50" onclick="hostUpdateRule('ante', 50)">50</button>
             <button class="btn btn-xs btn-dark opt-btn ante-btn" data-ante="100" onclick="hostUpdateRule('ante', 100)">100</button>
             <button class="btn btn-xs btn-dark opt-btn ante-btn" data-ante="200" onclick="hostUpdateRule('ante', 200)">200</button>
@@ -369,24 +499,41 @@
         </div>
 
         <div class="row-between">
-          <span class="muted">單張 J/Q/K 計分</span>
-          <div class="row">
-            <button class="btn btn-xs btn-dark opt-btn jqk-btn" data-val="half" onclick="hostUpdateRule('jqkMode', 'half')">半點 (0.5)</button>
-            <button class="btn btn-xs btn-dark opt-btn jqk-btn" data-val="zero" onclick="hostUpdateRule('jqkMode', 'zero')">0 點</button>
+          <span class="setting-label">初始籌碼</span>
+          <div class="row" style="gap:5px;">
+            <button class="btn btn-xs btn-dark opt-btn chips-btn" data-val="500" onclick="hostUpdateRule('startChips', 500)">500</button>
+            <button class="btn btn-xs btn-dark opt-btn chips-btn" data-val="1000" onclick="hostUpdateRule('startChips', 1000)">1000</button>
           </div>
         </div>
 
         <div class="row-between">
-          <span class="muted">囉互比方式</span>
-          <div class="row">
-            <button class="btn btn-xs btn-dark opt-btn luo-btn" data-val="tie" onclick="hostUpdateRule('luoCompare', 'tie')">全部平手</button>
-            <button class="btn btn-xs btn-dark opt-btn luo-btn" data-val="rank" onclick="hostUpdateRule('luoCompare', 'rank')">QK&gt;JK&gt;JQ</button>
+          <span class="setting-label">鬼牌模式 (54張)</span>
+          <button id="btn-toggle-joker" class="btn btn-xs btn-dark" onclick="hostUpdateRule('jokerMode', !hostState.rules.jokerMode)">關閉</button>
+        </div>
+
+        <div class="row-between">
+          <span class="setting-label">遊戲時間</span>
+          <div class="row" style="gap:5px;">
+            <button class="btn btn-xs btn-dark opt-btn limit-time-btn" data-val="0" onclick="hostUpdateRule('timeLimitMin', 0)">不限</button>
+            <button class="btn btn-xs btn-dark opt-btn limit-time-btn" data-val="15" onclick="hostUpdateRule('timeLimitMin', 15)">15分</button>
+            <button class="btn btn-xs btn-dark opt-btn limit-time-btn" data-val="30" onclick="hostUpdateRule('timeLimitMin', 30)">30分</button>
+            <button class="btn btn-xs btn-dark opt-btn limit-time-btn" data-val="60" onclick="hostUpdateRule('timeLimitMin', 60)">60分</button>
           </div>
         </div>
 
         <div class="row-between">
-          <span class="muted">刁牌倒數時間</span>
-          <div class="row">
+          <span class="setting-label">總局數</span>
+          <div class="row" style="gap:5px;">
+            <button class="btn btn-xs btn-dark opt-btn limit-round-btn" data-val="0" onclick="hostUpdateRule('roundLimit', 0)">不限</button>
+            <button class="btn btn-xs btn-dark opt-btn limit-round-btn" data-val="10" onclick="hostUpdateRule('roundLimit', 10)">10局</button>
+            <button class="btn btn-xs btn-dark opt-btn limit-round-btn" data-val="20" onclick="hostUpdateRule('roundLimit', 20)">20局</button>
+            <button class="btn btn-xs btn-dark opt-btn limit-round-btn" data-val="30" onclick="hostUpdateRule('roundLimit', 30)">30局</button>
+          </div>
+        </div>
+
+        <div class="row-between">
+          <span class="setting-label">刁牌倒數</span>
+          <div class="row" style="gap:5px;">
             <button class="btn btn-xs btn-dark opt-btn time-btn" data-sec="30" onclick="hostUpdateRule('arrangeSec', 30)">30秒</button>
             <button class="btn btn-xs btn-dark opt-btn time-btn" data-sec="45" onclick="hostUpdateRule('arrangeSec', 45)">45秒</button>
             <button class="btn btn-xs btn-dark opt-btn time-btn" data-sec="60" onclick="hostUpdateRule('arrangeSec', 60)">60秒</button>
@@ -394,33 +541,46 @@
         </div>
 
         <div class="row-between">
-          <span class="muted">喊注階段（過牌／跟注／加注）</span>
+          <span class="setting-label">喊注階段</span>
           <button id="btn-toggle-betting" class="btn btn-xs btn-gold" onclick="hostUpdateRule('bettingEnabled', !hostState.rules.bettingEnabled)">開啟</button>
         </div>
       </div>
 
       <div class="panel stack-sm">
         <div class="row-between">
-          <h3 class="section-title">👥 牌桌玩家 (<span id="lobby-player-count">1</span>/8)</h3>
-          <button id="btn-add-bot" class="btn btn-xs btn-emerald hidden" onclick="addBot()">🤖 新增電腦玩家</button>
+          <h3 class="section-title">👥 玩家列表 (<span id="lobby-player-count">1</span>/8)</h3>
+          <button id="btn-add-bot" class="btn btn-xs btn-emerald hidden" onclick="addBot()">🤖 新增電腦</button>
         </div>
         <div id="lobby-player-list" class="stack-sm"></div>
       </div>
 
-      <button id="btn-start-game" class="btn btn-gold btn-full hidden" onclick="hostStartGame(false)">
-        🎴 開始發牌（至少 2 人）
+      <button id="btn-start-game" class="btn btn-gold btn-full hidden" style="min-height:48px; font-size:15px;" onclick="hostStartNewMatch()">
+        🎴 開始發牌
       </button>
       <div id="guest-wait-msg" class="panel muted hidden" style="text-align:center; font-weight:800;">
-        ⏳ 等待房主按下「開始發牌」...
+        ⏳ 等待房主開始發牌...
       </div>
     </section>
 
-    <!-- 3. 牌桌主畫面 -->
+    <!-- ==================== 3. 牌桌主畫面 ==================== -->
     <section id="view-game" class="stack hidden">
+      <!-- 本輪局數與剩餘時間條 -->
+      <div class="match-strip">
+        <div class="row" style="gap:6px;">
+          <span id="match-round-label">第 1 局</span>
+          <span id="match-joker-tag" class="tag tag-king hidden">🃏 鬼牌場</span>
+        </div>
+        <div class="row" style="gap:6px;">
+          <span id="match-time-label" class="hidden">⏱️ 15:00</span>
+          <span id="match-final-badge" class="final-hand-pill hidden">🏁 最後一把</span>
+          <button id="btn-host-early-settle" class="btn btn-xs btn-dark hidden" style="min-height:24px; padding:2px 7px;" onclick="hostTriggerEarlySettlement()">🏁 結算</button>
+        </div>
+      </div>
+
       <div class="panel panel-gold table-header">
         <div>
           <div class="muted" style="font-size:11px;">當前底池</div>
-          <div class="pot-val">💰 <span id="game-pot">0</span></div>
+          <div id="pot-target-box" class="pot-box"><div class="pot-val">💰 <span id="game-pot">0</span></div></div>
         </div>
         <div style="text-align:center;">
           <div id="game-phase-badge" class="phase-pill">🃏 刁牌階段</div>
@@ -432,7 +592,6 @@
           <div class="muted" style="font-size:11px;">我的籌碼</div>
           <div class="chips-val"><span id="my-chips">1000</span></div>
           <div class="row" style="justify-content:flex-end; gap:4px; margin-top:3px;">
-            <button class="btn btn-xs btn-sky" onclick="manualReconnect()">🔄 重連同步</button>
             <button class="btn btn-xs btn-dark" onclick="leaveRoom()">離桌</button>
           </div>
         </div>
@@ -442,58 +601,71 @@
         <div style="min-width:0;">
           <div id="spectator-banner-title" style="font-size:13px; font-weight:900; color:#e0f2fe;">👀 觀戰候位中</div>
           <div id="spectator-banner-desc" style="font-size:11px; color:#bae6fd; margin-top:2px;">
-            本局（含延長賽）結束後，下一局將自動為你發牌入座！
+            本局結束後，下一局自動入座發牌
           </div>
         </div>
         <button id="btn-toggle-wait-queue" class="btn btn-xs btn-gold" style="flex-shrink:0;" onclick="toggleWaitQueue()">
-          ✅ 候位下一局上桌
+          ✅ 候位上桌
         </button>
       </div>
 
       <div id="spectator-queue-bar" class="spectator-bar hidden">
-        <span style="font-size:11.5px; font-weight:900; color:#7dd3fc; flex-shrink:0;">👀 觀戰候位區：</span>
+        <span style="font-size:11.5px; font-weight:900; color:#7dd3fc; flex-shrink:0;">👀 觀戰：</span>
         <div id="spectator-queue-list" class="row" style="gap:6px;"></div>
       </div>
 
+      <!-- 座位區（點對手座位可丟互動道具或防呆管理） -->
       <div id="opponents-grid" class="grid-2"></div>
 
       <div class="panel stack-sm">
-        <!-- A. 刁牌階段 -->
+        <!-- A. 咪牌與刁牌階段 -->
         <div id="phase-arrange" class="stack-sm hidden">
           <div class="row-between">
-            <span class="section-title">🃏 刁牌（點兩張牌互換位置）</span>
+            <span id="arrange-header-title" class="section-title">🤏 滑動搓牌咪牌</span>
             <span id="arrange-timer-text" class="tag tag-gold">⏱️ 45s</span>
           </div>
           <div class="timer-track"><div id="arrange-timer-bar" class="timer-fill"></div></div>
 
-          <div id="front-zone-box" class="hand-zone">
-            <div class="row-between">
-              <span style="font-size:12px; font-weight:900; color:#a7f3d0;">⬆️ 前墩（前2張・須 ≤ 後墩）</span>
-              <span id="front-eval-badge" class="tag tag-green">--</span>
+          <!-- A1. 觸控咪牌區 -->
+          <div id="peek-stage-box" class="peek-stage hidden">
+            <div style="font-size:12.5px; font-weight:800; color:#fde68a;">
+              👆 手指按住牌面往上搓開看角，或點擊翻牌
             </div>
-            <div id="front-cards-slot" class="cards-row"></div>
+            <div id="peek-cards-grid" class="peek-grid"></div>
+            <button class="btn btn-sm btn-gold" onclick="revealAllPeekCards()">⚡ 一鍵全開</button>
           </div>
 
-          <div id="back-zone-box" class="hand-zone back-zone">
-            <div class="row-between">
-              <span style="font-size:12px; font-weight:900; color:#fde68a;">⬇️ 後墩（後2張・大牌放這裡）</span>
-              <span id="back-eval-badge" class="tag tag-gold">--</span>
+          <!-- A2. 擺牌刁牌區 -->
+          <div id="arrange-board-box" class="stack-sm hidden">
+            <div id="front-zone-box" class="hand-zone">
+              <div class="row-between">
+                <span style="font-size:12px; font-weight:900; color:#a7f3d0;">⬆️ 前墩（前2張・須 ≤ 後墩）</span>
+                <span id="front-eval-badge" class="tag tag-green">--</span>
+              </div>
+              <div id="front-cards-slot" class="cards-row"></div>
             </div>
-            <div id="back-cards-slot" class="cards-row"></div>
-          </div>
 
-          <div id="foul-warning" class="error-box hidden" style="text-align:center;">
-            ⚠️ <strong>倒水！前墩不可大於後墩</strong>（相等不算倒水），請點下方「🔄 前後互換」修正。
-          </div>
+            <div id="back-zone-box" class="hand-zone back-zone">
+              <div class="row-between">
+                <span style="font-size:12px; font-weight:900; color:#fde68a;">⬇️ 後墩（後2張・大牌放這裡）</span>
+                <span id="back-eval-badge" class="tag tag-gold">--</span>
+              </div>
+              <div id="back-cards-slot" class="cards-row"></div>
+            </div>
 
-          <div id="four-knife-banner" class="hidden" style="background:rgba(180,83,9,0.5); border:1.5px solid #fbbf24; border-radius:12px; padding:8px 10px; text-align:center; font-size:13px; font-weight:900; color:#fef08a;">
-            🔪 恭喜拿到【四支刀】！直接鎖定牌型即可通殺全場！
-          </div>
+            <div id="foul-warning" class="error-box hidden" style="text-align:center;">
+              ⚠️ <strong>倒水！前墩不可大於後墩</strong>，請點「🔄 前後互換」修正。
+            </div>
 
-          <div id="arrange-controls" class="grid-3">
-            <button class="btn btn-sm btn-dark" onclick="swapFrontBack()">🔄 前後互換</button>
-            <button class="btn btn-sm btn-sky" onclick="autoBestArrange()">✨ 智慧配牌</button>
-            <button id="btn-confirm-arrange" class="btn btn-sm btn-gold" onclick="confirmArrange()">✅ 鎖定牌型</button>
+            <div id="four-knife-banner" class="hidden" style="background:rgba(180,83,9,0.55); border:1.5px solid #fbbf24; border-radius:12px; padding:8px 10px; text-align:center; font-size:13px; font-weight:900; color:#fef08a;">
+              🔪 拿到【四支刀】！鎖定牌型通殺全場！
+            </div>
+
+            <div id="arrange-controls" class="grid-3">
+              <button class="btn btn-sm btn-dark" onclick="swapFrontBack()">🔄 前後互換</button>
+              <button class="btn btn-sm btn-sky" onclick="autoBestArrange()">✨ 智慧配牌</button>
+              <button id="btn-confirm-arrange" class="btn btn-sm btn-gold" onclick="confirmArrange()">✅ 鎖定牌型</button>
+            </div>
           </div>
 
           <div id="arrange-waiting-msg" class="hidden" style="text-align:center; padding:12px; background:rgba(5,22,16,0.86); border-radius:12px; font-size:13px; font-weight:800; color:#fde68a;">
@@ -501,7 +673,7 @@
           </div>
 
           <div id="arrange-spectator-box" class="hidden stack-sm" style="background:rgba(12,74,110,0.45); border:1px solid rgba(56,189,248,0.45); border-radius:12px; padding:12px; text-align:center;">
-            <div style="font-size:12.5px; font-weight:900; color:#e0f2fe;">🍿 觀戰旁觀中（暗牌已隱藏防偷看），點按鈕替牌桌喊燒！</div>
+            <div style="font-size:12.5px; font-weight:900; color:#e0f2fe;">🍿 觀戰旁觀中，點座位可丟道具或替牌桌喊燒！</div>
             <div class="row-wrap" style="justify-content:center;">
               <button class="btn btn-xs btn-gold" onclick="sendQuickChat('等我下一把！🔥')">等我下一把！🔥</button>
               <button class="btn btn-xs btn-dark" onclick="sendQuickChat('這把殺很大！💰')">這把殺很大！💰</button>
@@ -531,38 +703,71 @@
           </div>
 
           <div id="betting-spectator-box" class="hidden stack-sm" style="background:rgba(12,74,110,0.45); border:1px solid rgba(56,189,248,0.45); border-radius:12px; padding:10px; text-align:center;">
-            <div style="font-size:12px; font-weight:800; color:#bae6fd;">👀 觀戰喊燒中（開牌階段將公開亮牌）</div>
-            <div class="row-wrap" style="justify-content:center;">
-              <button class="btn btn-xs btn-gold" onclick="sendQuickChat('等我下一把！🔥')">等我下一把！🔥</button>
-              <button class="btn btn-xs btn-dark" onclick="sendQuickChat('這把殺很大！💰')">這把殺很大！💰</button>
-              <button class="btn btn-xs btn-dark" onclick="sendQuickChat('手氣好喔！👏')">手氣好喔！👏</button>
-            </div>
+            <div style="font-size:12px; font-weight:800; color:#bae6fd;">👀 觀戰喊燒中（開牌階段公開亮牌）</div>
           </div>
         </div>
 
-        <!-- C. 開牌結算階段 -->
+        <!-- C. 開牌結算階段（5秒看牌 / 8秒延長賽買牌倒數） -->
         <div id="phase-showdown" class="stack-sm hidden">
           <div style="text-align:center;">
             <div id="showdown-title" style="font-size:18px; font-weight:900; color:#f5c542;">🎴 開牌結果</div>
             <div id="showdown-subtitle" class="muted" style="margin-top:2px;"></div>
           </div>
 
-          <div id="showdown-list" class="stack-sm"></div>
+          <!-- 自動倒數條 -->
+          <div id="showdown-countdown-box" class="auto-next-bar hidden">
+            <div class="row-between">
+              <span id="showdown-countdown-label" style="font-size:12.5px; font-weight:900; color:#fef08a;">⏳ 5 秒後自動發下一局</span>
+              <button id="btn-pause-countdown" class="btn btn-xs btn-dark hidden" onclick="hostToggleShowdownPause()">⏸️ 暫停</button>
+            </div>
+            <div class="timer-track"><div id="showdown-timer-bar" class="timer-fill"></div></div>
+          </div>
 
-          <button id="btn-buy-in" class="btn btn-danger btn-full hidden" onclick="sendBuyIn()">
-            💰 買牌復活進延長賽（花費 <span id="buy-in-cost">0</span> 籌碼）
-          </button>
+          <!-- 延長賽淘汰者買牌 / 棄權雙按鈕 -->
+          <div id="buy-in-action-box" class="grid-2 hidden">
+            <button class="btn btn-danger" onclick="sendBuyIn()">
+              💰 買牌復活 (-<span id="buy-in-cost">0</span>)
+            </button>
+            <button class="btn btn-dark" onclick="sendGiveUpBuyIn()">
+              🏳️ 放棄（棄權）
+            </button>
+          </div>
 
           <button id="btn-rebuy" class="btn btn-sky btn-full hidden" onclick="sendRebuy()">
-            💵 免費補領 1000 虛擬籌碼
+            💵 補領 <span id="rebuy-amount">1000</span> 籌碼（計入總帶入）
           </button>
 
+          <div id="showdown-list" class="stack-sm"></div>
+
           <div id="host-showdown-controls" class="grid-2 hidden">
-            <button id="btn-next-round" class="btn btn-gold" onclick="hostProceedFromShowdown()">🎴 開始下一局</button>
+            <button id="btn-next-round" class="btn btn-gold" onclick="hostProceedFromShowdown()">⏭️ 立即下一局</button>
+            <button class="btn btn-dark" onclick="hostBackToLobby()">🏠 退回大廳</button>
+          </div>
+          <div id="guest-showdown-wait" class="muted hidden" style="text-align:center; font-weight:800; padding:4px;">
+            ⏳ 倒數結束將自動開局...
+          </div>
+        </div>
+
+        <!-- D. 本輪總結算排行榜 -->
+        <div id="phase-settlement" class="stack-sm hidden">
+          <div style="text-align:center; padding:4px 0;">
+            <div style="font-size:36px;">🏆</div>
+            <div id="settlement-title" style="font-size:20px; font-weight:900; color:#fde047;">本輪戰績總結算</div>
+            <div id="settlement-subtitle" class="muted" style="margin-top:3px;"></div>
+          </div>
+
+          <div id="settlement-rank-list" class="stack-sm"></div>
+
+          <button class="btn btn-emerald btn-full" onclick="copySettlementReport()">
+            📋 複製戰績表貼到 LINE
+          </button>
+
+          <div id="host-settlement-controls" class="grid-2 hidden">
+            <button class="btn btn-gold" onclick="hostStartNewMatch()">🔄 重開新一輪</button>
             <button class="btn btn-dark" onclick="hostBackToLobby()">🏠 退回大廳設定</button>
           </div>
-          <div id="guest-showdown-wait" class="muted hidden" style="text-align:center; font-weight:800; padding:6px;">
-            ⏳ 等待房主開啟下一局或延長賽...
+          <div id="guest-settlement-wait" class="muted hidden" style="text-align:center; font-weight:800; padding:6px;">
+            ⏳ 等待房主開啟新一輪或退回大廳...
           </div>
         </div>
       </div>
@@ -573,25 +778,42 @@
   <div id="quick-chat-bar" class="chat-dock hidden">
     <div class="chat-dock-inner">
       <div class="row-between">
-        <span style="font-size:11px; font-weight:800; color:#f5c542;">💬 牌桌語音嗆聲</span>
+        <span style="font-size:11px; font-weight:800; color:#f5c542;">💬 牌桌嗆聲（點對手座位可丟道具）</span>
         <button id="btn-toggle-chat-collapse" class="btn btn-xs btn-dark" onclick="toggleChatCollapse()">收合 ▾</button>
       </div>
       <div id="chat-collapsible-body" class="stack-sm" style="gap:6px;">
         <div id="chat-log-mini" class="chat-log-mini hidden"></div>
         <div id="quick-chat-presets" class="taunt-strip"></div>
         <div class="row" style="gap:6px;">
-          <input id="chat-input" type="text" maxlength="40" placeholder="輸入文字嗆聲（會觸發音效與台灣中文語音）..." style="padding:8px 10px; font-size:13px;" onkeydown="if(event.key==='Enter') sendTypedChat()" />
+          <input id="chat-input" type="text" maxlength="40" placeholder="輸入文字嗆聲..." style="padding:8px 10px; font-size:13px;" onkeydown="if(event.key==='Enter') sendTypedChat()" />
           <button class="btn btn-sm btn-gold" style="flex-shrink:0;" onclick="sendTypedChat()">發送</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- 彈窗 1：好友系統 -->
+  <!-- 彈窗：對手座位互動道具與防呆管理 -->
+  <div id="modal-seat-action" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('modal-seat-action')">
+    <div class="modal-card stack-sm">
+      <div class="row-between">
+        <h3 id="seat-modal-title" class="section-title" style="font-size:16px;">🎯 互動道具</h3>
+        <button class="btn btn-xs btn-dark" onclick="closeModal('modal-seat-action')">✕</button>
+      </div>
+      <div class="grid-4" id="seat-prop-grid">
+        <button class="prop-btn" onclick="sendPropToTarget('🍺','乾杯')"><span class="emoji">🍺</span><span>乾杯</span></button>
+        <button class="prop-btn" onclick="sendPropToTarget('🍅','砸番茄')"><span class="emoji">🍅</span><span>砸番茄</span></button>
+        <button class="prop-btn" onclick="sendPropToTarget('💣','催牌')"><span class="emoji">💣</span><span>催牌</span></button>
+        <button class="prop-btn" onclick="sendPropToTarget('👏','鼓掌')"><span class="emoji">👏</span><span>鼓掌</span></button>
+      </div>
+      <div id="seat-modal-extra" class="stack-sm" style="margin-top:4px;"></div>
+    </div>
+  </div>
+
+  <!-- 彈窗：好友系統 -->
   <div id="modal-friends" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('modal-friends')">
     <div class="modal-card stack-sm">
       <div class="row-between">
-        <h3 class="section-title" style="font-size:16px;">👥 雲端好友系統</h3>
+        <h3 class="section-title" style="font-size:16px;">👥 好友清單</h3>
         <button class="btn btn-xs btn-dark" onclick="closeModal('modal-friends')">✕ 關閉</button>
       </div>
 
@@ -600,7 +822,7 @@
           <div class="muted" style="font-size:11px;">我的 6 碼好友碼</div>
           <div id="modal-my-friend-code" class="friend-code-val">------</div>
         </div>
-        <button class="btn btn-xs btn-gold" onclick="copyFriendCardLink()">🔗 分享好友名片</button>
+        <button class="btn btn-xs btn-gold" onclick="copyFriendCardLink()">🔗 分享名片</button>
       </div>
 
       <div class="row">
@@ -609,71 +831,69 @@
       </div>
 
       <div class="row-between">
-        <span class="muted">好友名單 (<span id="friends-count">0</span>)</span>
+        <span class="muted">好友 (<span id="friends-count">0</span>)</span>
         <div class="row">
-          <button class="btn btn-xs btn-sky" onclick="refreshFriendsOnline()">🔄 刷新在線</button>
-          <button class="btn btn-xs btn-dark" onclick="toggleFriendBackupBox()">📥 匯出/匯入</button>
+          <button class="btn btn-xs btn-sky" onclick="refreshFriendsOnline()">🔄 刷新</button>
+          <button class="btn btn-xs btn-dark" onclick="toggleFriendBackupBox()">📥 備份</button>
         </div>
       </div>
 
       <div id="friends-list-container" class="stack-sm"></div>
 
       <div id="friend-backup-box" class="hidden stack-sm" style="border-top:1px solid rgba(52,211,153,0.25); padding-top:10px;">
-        <div class="muted">好友名單存於本機瀏覽器，可複製 JSON 備份或貼上匯入：</div>
         <div class="grid-2">
-          <button class="btn btn-xs btn-gold" onclick="exportFriendsJson()">📋 複製備份 JSON</button>
-          <button class="btn btn-xs btn-emerald" onclick="importFriendsJson()">📥 匯入下方 JSON</button>
+          <button class="btn btn-xs btn-gold" onclick="exportFriendsJson()">📋 複製備份</button>
+          <button class="btn btn-xs btn-emerald" onclick="importFriendsJson()">📥 匯入備份</button>
         </div>
         <textarea id="input-friends-json" rows="3" placeholder='貼上好友備份 JSON'></textarea>
       </div>
     </div>
   </div>
 
-  <!-- 彈窗 2：收到好友進房邀請 -->
+  <!-- 彈窗：收到好友進房邀請 -->
   <div id="modal-invite" class="modal-backdrop hidden">
     <div class="modal-card stack-sm" style="text-align:center;">
       <div style="font-size:38px;">🔔</div>
-      <h3 class="section-title" style="font-size:17px;">好友邀你上桌開打！</h3>
-      <div id="invite-modal-desc" style="font-size:14px; font-weight:700; color:#fff;">-- 邀請你加入房間 ----</div>
+      <h3 class="section-title" style="font-size:17px;">好友邀你開打！</h3>
+      <div id="invite-modal-desc" style="font-size:14px; font-weight:700; color:#fff;"></div>
       <div class="grid-2" style="margin-top:6px;">
-        <button class="btn btn-dark" onclick="closeModal('modal-invite')">❌ 稍後再說</button>
+        <button class="btn btn-dark" onclick="closeModal('modal-invite')">稍後再說</button>
         <button class="btn btn-gold" onclick="acceptRoomInvite()">✅ 立即加入</button>
       </div>
     </div>
   </div>
 
-  <!-- 彈窗 3：規則速查 -->
+  <!-- 彈窗：規則速查 -->
   <div id="modal-rules" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('modal-rules')">
     <div class="modal-card stack-sm">
       <div class="row-between">
-        <h3 class="section-title" style="font-size:16px;">📖 四支刀正統規則速查</h3>
+        <h3 class="section-title" style="font-size:16px;">📖 四支刀規則速查</h3>
         <button class="btn btn-xs btn-dark" onclick="closeModal('modal-rules')">✕ 關閉</button>
       </div>
-      <div id="rules-live-summary" class="rule-pill-box"></div>
+      <div id="rules-live-summary" style="background:rgba(4,19,13,0.88); border:1px solid rgba(245,197,66,0.38); border-radius:10px; padding:8px 10px; font-size:12px; color:#fef3c7;"></div>
       <div style="font-size:13px; color:#e2e8f0; display:flex; flex-direction:column; gap:8px;">
-        <div><strong style="color:#f5c542;">1. 擺牌與倒水：</strong>每人發 4 張，分「前墩 2 張」與「後墩 2 張」。<strong>後墩必須 ≥ 前墩</strong>（前後相等合法，不倒水），若前墩大於後墩則算倒水出局。</div>
-        <div><strong style="color:#f5c542;">2. 牌型大小順序（由大到小）：</strong><br/>
-          ① <strong>🔪 四支刀</strong>（四張同點最大，通殺全場）<br/>
-          ② <strong>👑 對子</strong>（A對 &gt; K對 &gt; Q對 &gt; J對 &gt; 10對 &gt; ... &gt; 2對）<br/>
-          ③ <strong>🔥 囉（囉嗦）</strong>：<strong>J+Q、J+K、Q+K</strong> 任兩張不同公仔牌！嚴格大於 9 點半、小於對子。<br/>
-          ④ <strong>點數牌</strong>：A=1、2～9=面值、10=0；單張 J/Q/K 依設定算半點 (0.5) 或 0 點。兩張相加取個位數，9 點半 &gt; 9 點 &gt; ... &gt; 半點 &gt; 0 點（鱉十 💀）。
+        <div><strong style="color:#f5c542;">1. 擺牌與倒水：</strong>每人發 4 張，分前墩 2 張、後墩 2 張。<strong>後墩須 ≥ 前墩</strong>，否則倒水出局。</div>
+        <div><strong style="color:#f5c542;">2. 牌型大小順序：</strong><br/>
+          ① <strong>🔪 四支刀</strong>（四張同點最大，通殺全場；鬼牌可百搭組四支刀，同點時真四支刀 &gt; 鬼牌四支刀）<br/>
+          ② <strong>👑 王炸對</strong>（大王＋小王同墩，鬼牌場最大對子，大於 A 對）<br/>
+          ③ <strong>👑 對子</strong>（A對 &gt; K對 &gt; Q對 &gt; J對 &gt; 10對 &gt; ... &gt; 2對；單張鬼牌配任意牌自動成對）<br/>
+          ④ <strong>🔥 囉</strong>：<strong>QK &gt; JK &gt; JQ</strong>，大於 9 點半、小於對子。<br/>
+          ⑤ <strong>點數</strong>：A=1、2～9=面值、10=0、單張 J/Q/K=半點 (0.5)。兩張相加取個位數，9 點半最大，0 點為鱉十。
         </div>
-        <div><strong style="color:#f5c542;">3. 嚴格兩兩雙壓淘汰制：</strong><br/>
-          只有當場上存在某位對手 B，同時滿足「B 前墩 ≥ A 前墩」且「B 後墩 ≥ A 後墩」（至少一墩嚴格大於 A），A 才會被淘汰。若你<strong>前墩贏、後墩輸</strong>，互有勝負不會出局，底池保留進入<strong>延長賽</strong>！
-        </div>
+        <div><strong style="color:#f5c542;">3. 雙壓淘汰與延長賽：</strong>須被同一位對手前後墩同時壓過才淘汰。互有勝負進延長賽，開牌後 8 秒內可決定買牌復活或棄權。</div>
       </div>
     </div>
   </div>
 
-  <!-- 彈窗 4：連線診斷 -->
+  <!-- 彈窗：連線診斷 -->
   <div id="modal-diag" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('modal-diag')">
     <div class="modal-card stack-sm">
       <div class="row-between">
-        <h3 class="section-title" style="font-size:16px;">🩺 Firebase 雲端連線診斷</h3>
+        <h3 class="section-title" style="font-size:16px;">🩺 雲端連線診斷</h3>
         <button class="btn btn-xs btn-dark" onclick="closeModal('modal-diag')">✕ 關閉</button>
       </div>
       <div id="diag-content" style="font-size:12.5px; color:#d1fae5; background:rgba(5,21,15,0.88); border-radius:12px; padding:10px; line-height:1.7;"></div>
-      <button class="btn btn-gold btn-full" onclick="manualReconnect(); closeModal('modal-diag');">🔄 立即重新連線同步</button>
+      <button class="btn btn-gold btn-full" onclick="manualReconnect(); closeModal('modal-diag');">🔄 重新連線同步</button>
     </div>
   </div>
 
@@ -683,18 +903,30 @@
     // =========================================================================
     // 1. Firebase 資料庫設定與全域常數
     // =========================================================================
-  const FIREBASE_DB_URL = 'https://knife-2d064-default-rtdb.firebaseio.com';
+    const FIREBASE_DB_URL = 'https://knife-2d064-default-rtdb.firebaseio.com';
     let db = null;
     let fbConnected = false;
 
-    const PROFILE_KEY = 'sizhidao_v6_profile';
-    const FRIENDS_KEY = 'sizhidao_v6_friends';
-    const SESSION_KEY = 'sizhidao_v6_session';
+    const PROFILE_KEY = 'sizhidao_v7_profile';
+    const FRIENDS_KEY = 'sizhidao_v7_friends';
+    const SESSION_KEY = 'sizhidao_v7_session';
     const SESSION_MAX_AGE_MS = 3 * 60 * 60 * 1000;
     const MAX_ACTIVE_SEATS = 8;
     const MAX_ROOM_MEMBERS = 16;
 
-    const DEFAULT_RULES = { ante: 100, jqkMode: 'half', luoCompare: 'tie', arrangeSec: 45, bettingEnabled: true };
+    const SHOWDOWN_NORMAL_MS = 5000;
+    const SHOWDOWN_OVERTIME_MS = 8000;
+
+    const DEFAULT_RULES = {
+      ante: 100,
+      startChips: 1000,
+      jokerMode: false,
+      timeLimitMin: 0,
+      roundLimit: 0,
+      arrangeSec: 45,
+      bettingEnabled: true
+    };
+
     const AVATARS = ['😎', '🤠', '🦊', '🐱', '🦁', '🐼', '🐯', '🐸', '👑', '🀄'];
     const BOT_NAMES = ['大甲阿豪', '清水阿財', '外埔小美', '台中刀王', '海線賭神', '沙鹿阿哲', '苑裡小玉'];
     const BOT_QUIPS = ['這把是囉喔🔥', '穩了穩了😎', '快點啦要天亮了⏱️', '救命啊鱉十💀', '雙殺收錢💰', '哈哈哈😂'];
@@ -725,7 +957,7 @@
     function escapeHtml(str) { return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
     function sanitizeCode(str, maxLen) { return String(str || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, maxLen); }
 
-    let profile = safeGetJSON(PROFILE_KEY, null) || safeGetJSON('sizhidao_v5_profile', null);
+    let profile = safeGetJSON(PROFILE_KEY, null) || safeGetJSON('sizhidao_v6_profile', null) || safeGetJSON('sizhidao_v5_profile', null);
     if (!profile || !profile.friendCode || !profile.playerId) {
       profile = {
         playerId: 'P_' + genCode(8),
@@ -740,7 +972,7 @@
     if (typeof profile.voiceOn !== 'boolean') profile.voiceOn = true;
     safeSetJSON(PROFILE_KEY, profile);
 
-    let friendsList = safeGetJSON(FRIENDS_KEY, []);
+    let friendsList = safeGetJSON(FRIENDS_KEY, null) || safeGetJSON('sizhidao_v6_friends', []);
     if (!Array.isArray(friendsList)) friendsList = [];
     friendsList = friendsList.filter(f => f && typeof f.code === 'string' && f.code.length >= 4).map(f => ({
       code: sanitizeCode(f.code, 6), name: String(f.name || '牌友').slice(0, 12), avatar: String(f.avatar || '😎').slice(0, 4), online: false, roomCode: ''
@@ -748,8 +980,26 @@
     safeSetJSON(FRIENDS_KEY, friendsList.map(f => ({ code: f.code, name: f.name, avatar: f.avatar })));
 
     // =========================================================================
-    // 2. 音效與語音引擎
+    // 2. 音效、震動回饋 (Haptic) 與語音引擎
     // =========================================================================
+    function haptic(pattern) {
+      if (!profile.sfxOn) return;
+      try {
+        if (!navigator.vibrate) return;
+        const map = {
+          light: 16,
+          card: 20,
+          chip: [18, 28, 18],
+          luo: [35, 35, 65],
+          win: [45, 35, 70, 35, 110],
+          fourKnife: [80, 45, 80, 45, 160],
+          prop: [30, 25, 45],
+          error: [60, 40, 60]
+        };
+        navigator.vibrate(map[pattern] || 18);
+      } catch (_) {}
+    }
+
     const SoundEngine = {
       ctx: null, lastSpeakAt: 0,
       unlock() {
@@ -775,25 +1025,33 @@
           osc.start(t0); osc.stop(t0 + dur + 0.02);
         } catch (_) {}
       },
-      playClick() { this.tone(640, 0.055, 'triangle', 0.1); },
+      playClick() { this.tone(640, 0.05, 'triangle', 0.1); },
       playTick() { this.tone(880, 0.04, 'square', 0.06); },
-      playCard() { this.tone(420, 0.06, 'sine', 0.12, 0, 780); },
-      playDeal() { for (let i = 0; i < 4; i++) this.tone(360 + i * 55, 0.055, 'triangle', 0.11, i * 0.07, 560 + i * 40); },
-      playChip() { this.tone(1850, 0.07, 'sine', 0.11, 0); this.tone(2460, 0.09, 'sine', 0.09, 0.05); },
+      playCard() { this.tone(420, 0.06, 'sine', 0.12, 0, 780); haptic('card'); },
+      playDeal() { for (let i = 0; i < 4; i++) this.tone(360 + i * 55, 0.055, 'triangle', 0.11, i * 0.07, 560 + i * 40); haptic('light'); },
+      playChip() { this.tone(1850, 0.07, 'sine', 0.11, 0); this.tone(2460, 0.09, 'sine', 0.09, 0.05); haptic('chip'); },
       playChatPop() { this.tone(540, 0.08, 'sine', 0.1, 0, 820); },
       playDoorbell() { this.tone(784, 0.22, 'sine', 0.18, 0); this.tone(659, 0.35, 'sine', 0.18, 0.22); },
-      playLuoGong() { this.tone(587, 0.36, 'triangle', 0.18, 0, 523); this.tone(1174, 0.28, 'sine', 0.14, 0.02, 1318); },
+      playLuoGong() { this.tone(587, 0.36, 'triangle', 0.18, 0, 523); this.tone(1174, 0.28, 'sine', 0.14, 0.02, 1318); haptic('luo'); },
       playFourKnife() {
         this.tone(110, 0.5, 'sawtooth', 0.22, 0, 55); this.tone(220, 0.42, 'square', 0.14, 0.04, 110);
         this.tone(880, 0.26, 'triangle', 0.16, 0.08, 1320); this.tone(1320, 0.35, 'sine', 0.16, 0.22);
+        haptic('fourKnife');
       },
       playBust() { this.tone(390, 0.18, 'sawtooth', 0.12, 0, 260); this.tone(260, 0.28, 'sawtooth', 0.12, 0.16, 130); },
       playHurry() { this.tone(980, 0.09, 'square', 0.1, 0); this.tone(980, 0.09, 'square', 0.1, 0.13); this.tone(1180, 0.12, 'square', 0.1, 0.26); },
       playLaugh() { [587, 659, 784, 659, 880].forEach((f, i) => this.tone(f, 0.08, 'sine', 0.12, i * 0.065)); },
-      playWin() { [523, 659, 784, 1046].forEach((f, idx) => this.tone(f, 0.22, 'triangle', 0.15, idx * 0.09)); },
+      playWin() { [523, 659, 784, 1046].forEach((f, idx) => this.tone(f, 0.22, 'triangle', 0.15, idx * 0.09)); haptic('win'); },
+      playProp(emoji) {
+        haptic('prop');
+        if (emoji === '💣') { this.tone(160, 0.32, 'sawtooth', 0.2, 0, 45); this.tone(95, 0.25, 'square', 0.15, 0.05, 40); }
+        else if (emoji === '🍺') { this.tone(1200, 0.12, 'sine', 0.14, 0, 1650); this.tone(1650, 0.18, 'triangle', 0.12, 0.1, 1400); }
+        else if (emoji === '🍅') { this.tone(320, 0.14, 'sawtooth', 0.14, 0, 120); }
+        else { [660, 880, 1100].forEach((f, i) => this.tone(f, 0.07, 'triangle', 0.12, i * 0.07)); }
+      },
       playForChatText(text) {
         const t = String(text || '');
-        if (/四支刀|🔪/.test(t)) return this.playFourKnife();
+        if (/四支刀|🔪|王炸/.test(t)) return this.playFourKnife();
         if (/是囉|囉嗦|囉喔/.test(t)) return this.playLuoGong();
         if (/鱉十|倒水|💀|慘/.test(t)) return this.playBust();
         if (/快點|天亮|催|⏱️/.test(t)) return this.playHurry();
@@ -823,12 +1081,23 @@
     ['pointerdown', 'touchstart', 'click'].forEach(evt => window.addEventListener(evt, () => SoundEngine.unlock(), { passive: true, once: true }));
 
     // =========================================================================
-    // 3. 四支刀牌型演算法
+    // 3. 四支刀牌型演算法（含鬼牌四支刀、王炸對、固定單張JQK半點、固定QK>JK>JQ）
     // =========================================================================
-    function createShuffledDeck() {
+    function createShuffledDeck(jokerMode = false) {
       const deck = [];
-      for (const s of SUITS) for (const r of RANKS) deck.push({ id: `${r.label}${s.sym}`, rank: r.label, val: r.val, suit: s.sym, red: s.red });
-      for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
+      for (const s of SUITS) {
+        for (const r of RANKS) {
+          deck.push({ id: `${r.label}${s.sym}`, rank: r.label, val: r.val, suit: s.sym, red: s.red, isJoker: false });
+        }
+      }
+      if (jokerMode) {
+        deck.push({ id: 'JOKER_B', rank: '小王', val: 15, suit: '🃏', red: false, isJoker: true });
+        deck.push({ id: 'JOKER_R', rank: '大王', val: 16, suit: '👑', red: true, isJoker: true });
+      }
+      for (let i = deck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [deck[i], deck[j]] = [deck[j], deck[i]];
+      }
       return deck;
     }
 
@@ -838,33 +1107,70 @@
       return DEFAULT_RULES;
     }
 
+    // 四支刀判定：四張同點（支援鬼牌百搭；同點數時真四支刀 > 1鬼 > 2鬼）
     function evalFourKnife(cards) {
       if (!cards || cards.length !== 4) return null;
-      if (cards.every(c => c.val === cards[0].val)) return { isFourKnife: true, rankVal: cards[0].val, label: `🔪 四支刀 (${cards[0].rank})` };
+      const normals = cards.filter(c => !c.isJoker);
+      const jCount = 4 - normals.length;
+      if (normals.length === 0) return null;
+      if (normals.every(c => c.val === normals[0].val)) {
+        const rank = normals[0].rank;
+        const val = normals[0].val;
+        const naturalScore = 4 - jCount; // 4=真四支刀, 3=單鬼四支刀, 2=雙鬼四支刀
+        return {
+          isFourKnife: true,
+          rankVal: val,
+          naturalScore,
+          label: jCount === 0 ? `🔪 四支刀 (${rank})` : `🔪 鬼牌四支刀 (${rank})`
+        };
+      }
       return null;
     }
 
-    function cardHalfPoints(card, rules) {
+    function compareFourKnife(a, b) {
+      if (a.rankVal !== b.rankVal) return a.rankVal > b.rankVal ? 1 : -1;
+      if (a.naturalScore !== b.naturalScore) return a.naturalScore > b.naturalScore ? 1 : -1;
+      return 0;
+    }
+
+    // 單張點數（固定規則：A=2半點, 2~9=面值*2, 10=0, 單張J/Q/K=1半點）
+    function cardHalfPoints(card) {
       if (card.val === 14) return 2;
       if (card.val >= 2 && card.val <= 9) return card.val * 2;
       if (card.val === 10) return 0;
-      return rules.jqkMode === 'half' ? 1 : 0;
+      return 1;
     }
 
-    function evaluateTwoCards(c1, c2, rules = getActiveRules()) {
+    // 兩張牌評估：
+    // category 4: 王炸對 (大王+小王) > 所有對子
+    // category 3: 對子 (A=14 > K=13 > ... > 2; 單鬼+任意牌=該牌對子)
+    // category 2: 囉 (固定 QK > JK > JQ)
+    // category 1: 點數 (0=鱉十, 1=半點, ..., 19=9點半)
+    function evaluateTwoCards(c1, c2) {
       if (!c1 || !c2) return { category: -1, score: -1, label: '--', badgeCls: 'tag-green' };
-      if (c1.val === c2.val) return { category: 3, score: c1.val, label: `${c1.rank}對 👑`, badgeCls: 'tag-gold' };
+
+      if (c1.isJoker && c2.isJoker) {
+        return { category: 4, score: 100, label: '王炸對 💥', badgeCls: 'tag-king' };
+      }
+
+      if (c1.isJoker || c2.isJoker) {
+        const normal = c1.isJoker ? c2 : c1;
+        return { category: 3, score: normal.val, label: `${normal.rank}對(鬼) 👑`, badgeCls: 'tag-gold' };
+      }
+
+      if (c1.val === c2.val) {
+        return { category: 3, score: c1.val, label: `${c1.rank}對 👑`, badgeCls: 'tag-gold' };
+      }
 
       const isFace1 = c1.val >= 11 && c1.val <= 13;
       const isFace2 = c2.val >= 11 && c2.val <= 13;
       if (isFace1 && isFace2 && c1.val !== c2.val) {
         const hi = Math.max(c1.val, c2.val), lo = Math.min(c1.val, c2.val);
         const pairText = (hi === 13 && lo === 12) ? 'QK' : (hi === 13 && lo === 11) ? 'JK' : 'JQ';
-        const luoScore = rules.luoCompare === 'rank' ? (hi * 20 + lo) : 100;
-        return { category: 2, score: luoScore, label: rules.luoCompare === 'rank' ? `囉(${pairText}) 🔥` : '囉 🔥', badgeCls: 'tag-luo' };
+        return { category: 2, score: hi * 20 + lo, label: `囉(${pairText}) 🔥`, badgeCls: 'tag-luo' };
       }
 
-      const halfPts = (cardHalfPoints(c1, rules) + cardHalfPoints(c2, rules)) % 20;
+      const halfPts = (cardHalfPoints(c1) + cardHalfPoints(c2)) % 20;
       let label = '', badgeCls = 'tag-green';
       if (halfPts === 0) { label = '鱉十 💀'; badgeCls = 'tag-red'; }
       else if (halfPts === 1) label = '半點';
@@ -879,15 +1185,24 @@
       return 0;
     }
 
-    function findBestSplit(cards, rules = getActiveRules()) {
+    function findBestSplit(cards) {
       if (!cards || cards.length !== 4) return { front: [], back: [] };
-      const combos = [[[cards[0], cards[1]], [cards[2], cards[3]]], [[cards[0], cards[2]], [cards[1], cards[3]]], [[cards[0], cards[3]], [cards[1], cards[2]]]];
+      const combos = [
+        [[cards[0], cards[1]], [cards[2], cards[3]]],
+        [[cards[0], cards[2]], [cards[1], cards[3]]],
+        [[cards[0], cards[3]], [cards[1], cards[2]]]
+      ];
       let best = null, bestMetric = -1;
       for (const [p1, p2] of combos) {
-        const e1 = evaluateTwoCards(p1[0], p1[1], rules), e2 = evaluateTwoCards(p2[0], p2[1], rules);
+        const e1 = evaluateTwoCards(p1[0], p1[1]);
+        const e2 = evaluateTwoCards(p2[0], p2[1]);
         let front = p1, back = p2, eF = e1, eB = e2;
         if (compareTwoCards(e1, e2) > 0) { front = p2; back = p1; eF = e2; eB = e1; }
-        const rankVal = (e) => (e.category === 3 ? 300 + e.score : e.category === 2 ? 200 + (e.score / 10) : e.score * 5);
+        const rankVal = (e) => (
+          e.category === 4 ? 460 :
+          e.category === 3 ? 300 + e.score :
+          e.category === 2 ? 200 + (e.score / 10) : e.score * 5
+        );
         const metric = rankVal(eB) * 1.15 + rankVal(eF) * 1.05;
         if (metric > bestMetric) { bestMetric = metric; best = { front, back }; }
       }
@@ -895,28 +1210,145 @@
     }
 
     // =========================================================================
-    // 4. Firebase 雲端連線管理與 Session 保存
+    // 4. 牌桌動畫特效（籌碼飛入底池、贏家收池、互動道具飛行）
+    // =========================================================================
+    function getElementCenter(el) {
+      if (!el) return { x: window.innerWidth / 2, y: window.innerHeight * 0.55 };
+      const r = el.getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    }
+
+    function animateChipsToPot(fromPlayerId, count = 3) {
+      const layer = document.getElementById('fx-layer');
+      const potEl = document.getElementById('pot-target-box');
+      if (!layer || !potEl) return;
+      const fromEl = fromPlayerId ? document.getElementById('seat-' + fromPlayerId) : null;
+      const start = getElementCenter(fromEl);
+      const end = getElementCenter(potEl);
+
+      for (let i = 0; i < count; i++) {
+        setTimeout(() => {
+          const chip = document.createElement('div');
+          chip.className = 'fly-chip';
+          chip.textContent = '$';
+          const jx = (Math.random() - 0.5) * 26;
+          const jy = (Math.random() - 0.5) * 16;
+          chip.style.left = (start.x + jx - 12) + 'px';
+          chip.style.top = (start.y + jy - 12) + 'px';
+          layer.appendChild(chip);
+
+          requestAnimationFrame(() => {
+            const dx = end.x - (start.x + jx);
+            const dy = end.y - (start.y + jy);
+            chip.style.transform = `translate(${dx}px, ${dy}px) scale(0.75) rotate(360deg)`;
+            chip.style.opacity = '0.25';
+          });
+          setTimeout(() => {
+            chip.remove();
+            if (i === count - 1) {
+              potEl.classList.add('pot-pulse');
+              setTimeout(() => potEl.classList.remove('pot-pulse'), 280);
+            }
+          }, 580);
+        }, i * 75);
+      }
+    }
+
+    function animatePotToWinner(winnerId) {
+      const layer = document.getElementById('fx-layer');
+      const potEl = document.getElementById('pot-target-box');
+      const seatEl = document.getElementById('seat-' + winnerId);
+      if (!layer || !potEl || !seatEl) return;
+      const start = getElementCenter(potEl);
+      const end = getElementCenter(seatEl);
+
+      for (let i = 0; i < 6; i++) {
+        setTimeout(() => {
+          const chip = document.createElement('div');
+          chip.className = 'fly-chip';
+          chip.textContent = '$';
+          chip.style.left = (start.x - 12) + 'px';
+          chip.style.top = (start.y - 12) + 'px';
+          layer.appendChild(chip);
+          const jx = (Math.random() - 0.5) * 32;
+          const jy = (Math.random() - 0.5) * 20;
+          requestAnimationFrame(() => {
+            chip.style.transform = `translate(${end.x - start.x + jx}px, ${end.y - start.y + jy}px) scale(1.05) rotate(-360deg)`;
+            chip.style.opacity = '0.2';
+          });
+          setTimeout(() => chip.remove(), 620);
+        }, i * 65);
+      }
+    }
+
+    function animateThrowProp(fromId, toId, emoji) {
+      const layer = document.getElementById('fx-layer');
+      if (!layer) return;
+      const start = getElementCenter(document.getElementById('seat-' + fromId));
+      const end = getElementCenter(document.getElementById('seat-' + toId));
+      const el = document.createElement('div');
+      el.className = 'fly-prop';
+      el.textContent = emoji;
+      el.style.left = (start.x - 16) + 'px';
+      el.style.top = (start.y - 16) + 'px';
+      layer.appendChild(el);
+
+      requestAnimationFrame(() => {
+        el.style.transform = `translate(${end.x - start.x}px, ${end.y - start.y}px) scale(1.25) rotate(24deg)`;
+      });
+      setTimeout(() => {
+        el.remove();
+        SoundEngine.playProp(emoji);
+        const burst = document.createElement('div');
+        burst.className = 'prop-burst';
+        burst.textContent = emoji === '💣' ? '💥' : emoji;
+        burst.style.left = end.x + 'px';
+        burst.style.top = end.y + 'px';
+        layer.appendChild(burst);
+        setTimeout(() => burst.remove(), 750);
+      }, 610);
+    }
+
+    // =========================================================================
+    // 5. Firebase 雲端連線、房間狀態與倒數排程
     // =========================================================================
     let isHost = false;
     let currentRoomCode = '';
     let lastConnError = '';
     let arrangeTimeoutTimer = null;
     let arrangeCountdownInterval = null;
+    let showdownTimeoutTimer = null;
+    let showdownCountdownInterval = null;
+    let matchClockInterval = null;
     let lastTickSec = -1;
     let wakeLockSentinel = null;
     let pendingInvite = null;
     let chatCollapsed = false;
+    let selectedSeatTargetId = null;
 
     let roomListeners = [];
     let inviteListenerRef = null;
     let joinedAtTs = 0;
+    const seenEventIds = new Set();
 
     let hostState = null;
     let viewState = null;
-    let localArrange = { front: [], back: [], selected: null, sig: '' };
+    let localArrange = {
+      front: [],
+      back: [],
+      selected: null,
+      sig: '',
+      peekOrder: [],
+      peeked: [false, false, false, false],
+      peekDone: false
+    };
 
     function isSpectatorRole(p) { return !!(p && (p.status === 'waiting' || p.status === 'spectator')); }
     function countSeatedPlayers(players) { return (players || []).filter(p => !isSpectatorRole(p)).length; }
+
+    function createDefaultMatch() {
+      return { startedAt: 0, endAt: 0, roundNum: 0, isFinalHand: false, endReason: '' };
+    }
 
     function normalizeState(st) {
       if (!st || typeof st !== 'object') return null;
@@ -925,15 +1357,22 @@
         ...p,
         cards: Array.isArray(p.cards) ? p.cards : [],
         front: Array.isArray(p.front) ? p.front : [],
-        back: Array.isArray(p.back) ? p.back : []
+        back: Array.isArray(p.back) ? p.back : [],
+        totalBuyIn: typeof p.totalBuyIn === 'number' ? p.totalBuyIn : (p.chips || 1000),
+        rebuyCount: p.rebuyCount || 0,
+        wins: p.wins || 0,
+        fourKnifeCount: p.fourKnifeCount || 0,
+        luoCount: p.luoCount || 0,
+        giveUpBuyIn: !!p.giveUpBuyIn
       }));
       st.rules = { ...DEFAULT_RULES, ...(st.rules || {}) };
+      st.match = { ...createDefaultMatch(), ...(st.match || {}) };
       return st;
     }
 
     function initFirebase() {
       if (typeof firebase === 'undefined') {
-        setConnIndicator('offline', '單機模式', 'Firebase SDK 尚未載入');
+        setConnIndicator('offline', '單機模式', 'Firebase SDK 未載入');
         return;
       }
       try {
@@ -945,20 +1384,19 @@
           const tag = document.getElementById('social-status-tag');
           if (fbConnected) {
             lastConnError = '';
-            tag.textContent = '🟢 雲端通道在線';
+            tag.textContent = '🟢 雲端在線';
             tag.className = 'tag tag-green';
-            setConnIndicator('online', currentRoomCode ? `雲端同步 ${currentRoomCode}` : '雲端已就緒');
+            setConnIndicator('online', currentRoomCode ? `房號 ${currentRoomCode}` : '雲端已就緒');
             publishUserPresence();
           } else {
-            tag.textContent = '🟡 雲端重連中';
+            tag.textContent = '🟡 重連中';
             tag.className = 'tag tag-gold';
-            setConnIndicator('connecting', '雲端連線中...');
+            setConnIndicator('connecting', '連線中...');
           }
         });
-
         listenIncomingInvites();
       } catch (e) {
-        setConnIndicator('offline', 'Firebase 初始化失敗', String(e));
+        setConnIndicator('offline', '連線失敗', String(e));
       }
     }
 
@@ -967,12 +1405,8 @@
       const ref = db.ref(`users/${profile.friendCode}/status`);
       ref.onDisconnect().update({ online: false, lastSeen: Date.now() });
       ref.set({
-        code: profile.friendCode,
-        name: profile.name,
-        avatar: profile.avatar,
-        roomCode: currentRoomCode || '',
-        online: true,
-        lastSeen: Date.now()
+        code: profile.friendCode, name: profile.name, avatar: profile.avatar,
+        roomCode: currentRoomCode || '', online: true, lastSeen: Date.now()
       }).catch(() => {});
     }
 
@@ -983,8 +1417,7 @@
       inviteListenerRef.on('child_added', snap => {
         const msg = snap.val();
         snap.ref.remove().catch(() => {});
-        if (!msg || !msg.roomCode) return;
-        if (Date.now() - (msg.ts || 0) > 120000) return;
+        if (!msg || !msg.roomCode || (Date.now() - (msg.ts || 0) > 120000)) return;
         pendingInvite = {
           roomCode: sanitizeCode(msg.roomCode, 6),
           fromName: String(msg.fromName || '牌友').slice(0, 12),
@@ -994,7 +1427,7 @@
           `${pendingInvite.fromAvatar} ${pendingInvite.fromName} 邀請你加入房間【${pendingInvite.roomCode}】`;
         openModal('modal-invite');
         SoundEngine.playDoorbell();
-        SoundEngine.speak(`${pendingInvite.fromName}邀請你加入四支刀牌桌`, true);
+        SoundEngine.speak(`${pendingInvite.fromName}邀請你加入四支刀`, true);
       });
     }
 
@@ -1002,10 +1435,14 @@
       roomListeners.forEach(({ ref, event, fn }) => { try { ref.off(event, fn); } catch (_) {} });
       roomListeners = [];
     }
+    function addRoomListener(ref, event, fn) { ref.on(event, fn); roomListeners.push({ ref, event, fn }); }
 
-    function addRoomListener(ref, event, fn) {
-      ref.on(event, fn);
-      roomListeners.push({ ref, event, fn });
+    function clearAllTimers() {
+      if (arrangeTimeoutTimer) { clearTimeout(arrangeTimeoutTimer); arrangeTimeoutTimer = null; }
+      if (arrangeCountdownInterval) { clearInterval(arrangeCountdownInterval); arrangeCountdownInterval = null; }
+      if (showdownTimeoutTimer) { clearTimeout(showdownTimeoutTimer); showdownTimeoutTimer = null; }
+      if (showdownCountdownInterval) { clearInterval(showdownCountdownInterval); showdownCountdownInterval = null; }
+      if (matchClockInterval) { clearInterval(matchClockInterval); matchClockInterval = null; }
     }
 
     function persistSession() {
@@ -1016,7 +1453,6 @@
         safeSetJSON(SESSION_KEY, { role: 'guest', roomCode: currentRoomCode, playerId: profile.playerId, timestamp: Date.now() });
       }
     }
-
     function clearSavedSession() { safeRemoveKey(SESSION_KEY); checkAndRenderRecoveryCard(); }
 
     function checkAndRenderRecoveryCard() {
@@ -1026,11 +1462,11 @@
         card.classList.add('hidden'); return;
       }
       card.classList.remove('hidden');
-      document.getElementById('recovery-title').textContent = `🔄 偵測到進行中的牌局（房號 ${saved.roomCode}）`;
-      document.getElementById('recovery-role-tag').textContent = saved.role === 'host' ? '👑 房主存檔' : '😎 房客歸隊';
+      document.getElementById('recovery-title').textContent = `🔄 回到牌局（房號 ${saved.roomCode}）`;
+      document.getElementById('recovery-role-tag').textContent = saved.role === 'host' ? '👑 房主' : '😎 房客';
       document.getElementById('recovery-desc').textContent = saved.role === 'host'
-        ? '已完整保存房間規則、籌碼與當前牌桌狀態，點擊立即恢復原房號開打！'
-        : `將以你的專屬身分（${profile.name}）直接連回房號 ${saved.roomCode} 歸隊！`;
+        ? '已保存規則、籌碼與目前進度，點擊即可恢復原房號。'
+        : `以「${profile.name}」身分直接連回房號 ${saved.roomCode}。`;
     }
 
     function recoverSavedSession() {
@@ -1045,14 +1481,13 @@
         broadcastState();
         publishUserPresence();
         requestWakeLock();
-        showToast(`⚡ 已無縫恢復房號【${currentRoomCode}】的牌局！`, 'success');
+        showToast(`⚡ 已恢復房號【${currentRoomCode}】`, 'success');
       } else {
         document.getElementById('input-room-code').value = saved.roomCode;
         joinRoom(saved.roomCode);
       }
     }
-
-    function discardSavedSession() { SoundEngine.playClick(); clearSavedSession(); showToast('已清除舊局存檔', 'info'); }
+    function discardSavedSession() { SoundEngine.playClick(); clearSavedSession(); showToast('已清除舊局紀錄', 'info'); }
     async function requestWakeLock() { try { if ('wakeLock' in navigator && document.visibilityState === 'visible') wakeLockSentinel = await navigator.wakeLock.request('screen'); } catch (_) {} }
     function releaseWakeLock() { try { if (wakeLockSentinel) { wakeLockSentinel.release(); wakeLockSentinel = null; } } catch (_) {} }
 
@@ -1069,17 +1504,14 @@
     }
 
     // =========================================================================
-    // 5. 雲端好友系統
+    // 6. 好友系統
     // =========================================================================
-    function saveFriends() {
-      safeSetJSON(FRIENDS_KEY, friendsList.map(f => ({ code: f.code, name: f.name, avatar: f.avatar })));
-      renderFriendsList();
-    }
+    function saveFriends() { safeSetJSON(FRIENDS_KEY, friendsList.map(f => ({ code: f.code, name: f.name, avatar: f.avatar }))); renderFriendsList(); }
 
     function addFriendRecord(code, name, avatar) {
       const clean = sanitizeCode(code, 6);
       if (clean.length < 4) return showToast('好友碼格式不正確', 'error');
-      if (clean === profile.friendCode) return showToast('不能加自己當好友喔！', 'error');
+      if (clean === profile.friendCode) return showToast('不能加自己當好友喔', 'error');
       const exist = friendsList.find(f => f.code === clean);
       if (exist) {
         if (name) exist.name = String(name).slice(0, 12);
@@ -1100,22 +1532,20 @@
     function addFriendByCode() {
       const inp = document.getElementById('input-add-friend-code');
       const code = sanitizeCode(inp.value, 6);
-      if (code.length !== 6) return showToast('請輸入完整的 6 碼好友碼', 'error');
+      if (code.length !== 6) return showToast('請輸入 6 碼好友碼', 'error');
       addFriendRecord(code, '牌友 ' + code, '😎'); inp.value = ''; refreshFriendsOnline();
     }
 
-    function removeFriend(code) { friendsList = friendsList.filter(f => f.code !== code); saveFriends(); showToast('已移除該好友', 'info'); }
+    function removeFriend(code) { friendsList = friendsList.filter(f => f.code !== code); saveFriends(); showToast('已移除好友', 'info'); }
 
     function refreshFriendsOnline() {
-      if (!db || !fbConnected) return showToast('雲端尚未連線，請稍候再試', 'info');
-      if (friendsList.length === 0) return;
+      if (!db || !fbConnected || friendsList.length === 0) return;
       SoundEngine.playClick();
       Promise.all(friendsList.map(f =>
         db.ref(`users/${f.code}/status`).once('value').then(snap => {
           const val = snap.val();
           if (val && val.online) {
-            f.online = true;
-            f.roomCode = sanitizeCode(val.roomCode || '', 6);
+            f.online = true; f.roomCode = sanitizeCode(val.roomCode || '', 6);
             if (val.name) f.name = String(val.name).slice(0, 12);
             if (val.avatar) f.avatar = String(val.avatar).slice(0, 4);
           } else { f.online = false; f.roomCode = ''; }
@@ -1124,40 +1554,22 @@
     }
 
     function inviteFriendToRoom(code) {
-      if (!currentRoomCode) return showToast('請先建立或加入一個房間，才能邀請好友！', 'error');
-      if (!db || !fbConnected) return showToast('雲端未連線，改用「💬 LINE 揪團」吧！', 'error');
+      if (!currentRoomCode) return showToast('請先建立或加入房間', 'error');
+      if (!db || !fbConnected) return showToast('雲端未連線，請改用 LINE 邀請', 'error');
       SoundEngine.playClick();
-      db.ref(`users/${code}/invites`).push({
-        roomCode: currentRoomCode, fromName: profile.name, fromAvatar: profile.avatar, ts: Date.now()
-      }).then(() => showToast('📨 已送出即時進房邀請！', 'success'))
-        .catch(() => showToast('送出邀請失敗，請改用 LINE 揪團', 'error'));
+      db.ref(`users/${code}/invites`).push({ roomCode: currentRoomCode, fromName: profile.name, fromAvatar: profile.avatar, ts: Date.now() })
+        .then(() => showToast('📨 已送出邀請！', 'success'))
+        .catch(() => showToast('邀請失敗', 'error'));
     }
 
-    function followFriendRoom(roomCode) {
-      if (!roomCode) return;
-      closeModal('modal-friends');
-      if (currentRoomCode) leaveRoom(true);
-      document.getElementById('input-room-code').value = roomCode;
-      joinRoom(roomCode);
-    }
-
-    function acceptRoomInvite() {
-      if (!pendingInvite || !pendingInvite.roomCode) return closeModal('modal-invite');
-      const code = pendingInvite.roomCode;
-      closeModal('modal-invite');
-      if (currentRoomCode) leaveRoom(true);
-      document.getElementById('input-room-code').value = code;
-      joinRoom(code);
-    }
+    function followFriendRoom(roomCode) { if (!roomCode) return; closeModal('modal-friends'); if (currentRoomCode) leaveRoom(true); document.getElementById('input-room-code').value = roomCode; joinRoom(roomCode); }
+    function acceptRoomInvite() { if (!pendingInvite || !pendingInvite.roomCode) return closeModal('modal-invite'); const code = pendingInvite.roomCode; closeModal('modal-invite'); if (currentRoomCode) leaveRoom(true); document.getElementById('input-room-code').value = code; joinRoom(code); }
 
     function lineNudgeFriend(friendName) {
       const link = currentRoomCode ? buildInviteUrl(currentRoomCode) : buildExternalBaseUrl();
-      const text = currentRoomCode
-        ? `${friendName} 快上線打四支刀！房號【${currentRoomCode}】直接點連結進房：\n${link}`
-        : `${friendName} 來打一場線上四支刀吧！\n${link}`;
-      copyTextFallback(text);
-      showToast('已複製揪團訊息，正在嘗試開啟 LINE...', 'success');
-      try { window.open('[https://line.me/R/msg/text/](https://line.me/R/msg/text/)?' + encodeURIComponent(text), '_blank'); } catch (_) {}
+      const text = currentRoomCode ? `${friendName} 來打四支刀！房號【${currentRoomCode}】：\n${link}` : `${friendName} 來打四支刀：\n${link}`;
+      copyTextFallback(text); showToast('已複製揪團訊息', 'success');
+      try { window.open('https://line.me/R/msg/text/?' + encodeURIComponent(text), '_blank'); } catch (_) {}
     }
 
     function renderFriendsList() {
@@ -1168,19 +1580,15 @@
       document.getElementById('modal-my-friend-code').textContent = profile.friendCode;
 
       const wrap = document.getElementById('friends-list-container');
-      if (friendsList.length === 0) {
-        wrap.innerHTML = `<div class="muted" style="text-align:center; padding:14px;">還沒有好友，可輸入 6 碼好友碼、分享名片連結，或在牌桌上按「+友」加入！</div>`;
-        return;
-      }
+      if (friendsList.length === 0) { wrap.innerHTML = `<div class="muted" style="text-align:center; padding:14px;">還沒有好友</div>`; return; }
       wrap.innerHTML = friendsList.map(f => {
         const statusHtml = f.online
-          ? (f.roomCode ? `<span class="tag tag-gold">🟢 牌桌 ${f.roomCode} 中</span>` : `<span class="tag tag-green">🟢 在線</span>`)
+          ? (f.roomCode ? `<span class="tag tag-gold">🟢 房號 ${f.roomCode}</span>` : `<span class="tag tag-green">🟢 在線</span>`)
           : `<span class="muted" style="font-size:11px;">⚫ 離線</span>`;
         const actionBtns = f.online
-          ? `${currentRoomCode ? `<button class="btn btn-xs btn-gold" onclick="inviteFriendToRoom('${f.code}')">📨 邀進房</button>` : ''}
-             ${f.roomCode && f.roomCode !== currentRoomCode ? `<button class="btn btn-xs btn-emerald" onclick="followFriendRoom('${f.roomCode}')">⚡ 跟房</button>` : ''}
-             <button class="btn btn-xs btn-dark" onclick="lineNudgeFriend('${escapeHtml(f.name)}')">💬</button>`
-          : `<button class="btn btn-xs btn-dark" onclick="lineNudgeFriend('${escapeHtml(f.name)}')">💬 LINE 揪團</button>`;
+          ? `${currentRoomCode ? `<button class="btn btn-xs btn-gold" onclick="inviteFriendToRoom('${f.code}')">📨 邀</button>` : ''}
+             ${f.roomCode && f.roomCode !== currentRoomCode ? `<button class="btn btn-xs btn-emerald" onclick="followFriendRoom('${f.roomCode}')">⚡ 跟房</button>` : ''}`
+          : `<button class="btn btn-xs btn-dark" onclick="lineNudgeFriend('${escapeHtml(f.name)}')">💬 揪團</button>`;
         return `
           <div class="friend-row">
             <div class="row" style="min-width:0;">
@@ -1201,13 +1609,10 @@
     }
 
     function toggleFriendBackupBox() { document.getElementById('friend-backup-box').classList.toggle('hidden'); }
-    function exportFriendsJson() {
-      const json = JSON.stringify(friendsList.map(f => ({ code: f.code, name: f.name, avatar: f.avatar })));
-      document.getElementById('input-friends-json').value = json; copyTextFallback(json); showToast('📋 已複製好友備份 JSON', 'success');
-    }
+    function exportFriendsJson() { const json = JSON.stringify(friendsList.map(f => ({ code: f.code, name: f.name, avatar: f.avatar }))); document.getElementById('input-friends-json').value = json; copyTextFallback(json); showToast('📋 已複製備份', 'success'); }
     function importFriendsJson() {
       const raw = document.getElementById('input-friends-json').value.trim();
-      if (!raw) return showToast('請先貼上備份 JSON 內容', 'error');
+      if (!raw) return showToast('請貼上備份內容', 'error');
       try {
         const arr = JSON.parse(raw); if (!Array.isArray(arr)) throw new Error();
         let added = 0;
@@ -1218,17 +1623,19 @@
             added++;
           }
         });
-        saveFriends(); showToast(`✅ 成功匯入 ${added} 位新好友`, 'success');
-      } catch (_) { showToast('JSON 格式有誤，請確認內容完整', 'error'); }
+        saveFriends(); showToast(`✅ 匯入 ${added} 位好友`, 'success');
+      } catch (_) { showToast('格式錯誤', 'error'); }
     }
 
     // =========================================================================
-    // 6. 建立房間、加入房間、雲端監聽
+    // 7. 建房、入房與雲端廣播
     // =========================================================================
     function createRoom() {
       SoundEngine.playClick();
       showJoinError('');
       clearRoomListeners();
+      clearAllTimers();
+      seenEventIds.clear();
 
       isHost = true;
       currentRoomCode = genCode(4);
@@ -1237,28 +1644,31 @@
       hostState = {
         phase: 'lobby',
         rules: { ...DEFAULT_RULES },
+        match: createDefaultMatch(),
         pot: 0, overtimeRound: 0, dealerIdx: 0,
-        currentTurnId: null, currentBet: 0, showdownSummary: null, arrangeDeadline: 0,
+        currentTurnId: null, currentBet: 0, showdownSummary: null,
+        arrangeDeadline: 0, nextRoundDeadline: 0, showdownDurationMs: 5000, showdownPaused: false,
         players: [{
           id: profile.playerId, friendCode: profile.friendCode, name: profile.name, avatar: profile.avatar,
-          isBot: false, connState: 'online', chips: 1000, status: 'active',
-          cards: [], front: [], back: [], arranged: false, bet: 0, acted: false, boughtIn: false,
+          isBot: false, connState: 'online', chips: DEFAULT_RULES.startChips, totalBuyIn: DEFAULT_RULES.startChips,
+          rebuyCount: 0, wins: 0, fourKnifeCount: 0, luoCount: 0,
+          status: 'active', cards: [], front: [], back: [],
+          arranged: false, bet: 0, acted: false, boughtIn: false, giveUpBuyIn: false,
           verdictType: '', verdictText: ''
         }]
       };
 
       if (db) {
-        db.ref(`rooms/${currentRoomCode}`).set({
-          meta: { hostId: profile.playerId, createdAt: Date.now() }
-        }).catch(e => { lastConnError = String(e); });
+        db.ref(`rooms/${currentRoomCode}`).set({ meta: { hostId: profile.playerId, createdAt: Date.now() } })
+          .catch(e => { lastConnError = String(e); });
         attachHostListeners(currentRoomCode);
       }
 
       broadcastState();
       publishUserPresence();
       requestWakeLock();
-      setConnIndicator(fbConnected ? 'online' : 'connecting', fbConnected ? `雲端同步 ${currentRoomCode}` : '單機/連線中');
-      showToast(`房間【${currentRoomCode}】已建立！可點「🤖 新增電腦玩家」試打`, 'success');
+      setConnIndicator(fbConnected ? 'online' : 'connecting', fbConnected ? `房號 ${currentRoomCode}` : '連線中');
+      showToast(`房間【${currentRoomCode}】已建立`, 'success');
     }
 
     function attachHostListeners(code) {
@@ -1288,23 +1698,23 @@
 
     function joinRoomFromInput() {
       const code = sanitizeCode(document.getElementById('input-room-code').value, 6);
-      if (code.length < 4) return showJoinError('請輸入正確的 4 碼英文數字房號（例如 A8K2）');
+      if (code.length < 4) return showJoinError('請輸入正確的 4 碼房號');
       joinRoom(code);
     }
 
     function joinRoom(code, silentReconnect = false) {
       if (!silentReconnect) SoundEngine.playClick();
       showJoinError('');
-      if (!db) return showJoinError('❌ 尚未連上 Firebase 雲端伺服器，請確認網路狀態後重整。');
+      if (!db) return showJoinError('❌ 尚未連上雲端，請檢查網路後重整。');
 
       const cleanCode = sanitizeCode(code, 6);
       setConnIndicator('connecting', `加入 ${cleanCode}...`);
-      if (!silentReconnect) showToast(`正在進入房間【${cleanCode}】...`, 'info');
+      if (!silentReconnect) showToast(`進入房間【${cleanCode}】...`, 'info');
 
       db.ref(`rooms/${cleanCode}/meta`).once('value').then(snap => {
         if (!snap.exists()) {
           setConnIndicator('online', '雲端已就緒');
-          showJoinError(`❌ <strong>找不到房間【${cleanCode}】：</strong>請確認房號是否輸入正確，或請房主重新建立房間。`);
+          showJoinError(`❌ 找不到房間【${cleanCode}】，請確認房號。`);
           return;
         }
 
@@ -1312,26 +1722,29 @@
         isHost = false;
         currentRoomCode = cleanCode;
         joinedAtTs = Date.now();
+        seenEventIds.clear();
         persistSession();
         publishUserPresence();
 
-        // 設定自己的在線狀態
         const myPresRef = db.ref(`rooms/${cleanCode}/presence/${profile.playerId}`);
         myPresRef.onDisconnect().set('away');
         myPresRef.set('online');
 
-        // 監聽專屬牌桌視角
         const viewRef = db.ref(`rooms/${cleanCode}/views/${profile.playerId}`);
         addRoomListener(viewRef, 'value', s => {
           const st = normalizeState(s.val());
           if (!st) return;
+          if (st.kicked) {
+            showToast('房主已將你請離房間', 'error');
+            leaveRoom(false);
+            return;
+          }
           viewState = st;
-          setConnIndicator('online', `雲端同步 ${cleanCode}`);
+          setConnIndicator('online', `房號 ${cleanCode}`);
           persistSession();
           renderAll();
         });
 
-        // 監聽錯誤提示
         const errRef = db.ref(`rooms/${cleanCode}/errors/${profile.playerId}`);
         addRoomListener(errRef, 'child_added', s => {
           const val = s.val();
@@ -1339,15 +1752,16 @@
           if (val && val.message) showToast(val.message, 'error');
         });
 
-        // 監聽牌桌事件（聊天、語音、大牌公告）
         const evtRef = db.ref(`rooms/${cleanCode}/events`);
         addRoomListener(evtRef, 'child_added', s => {
           const evt = s.val();
-          if (!evt || (evt._ts && evt._ts < joinedAtTs - 1500)) return;
+          const key = s.key;
+          if (!evt || seenEventIds.has(key)) return;
+          seenEventIds.add(key);
+          if (evt._ts && evt._ts < joinedAtTs - 1500) return;
           handleTableEvent(evt);
         });
 
-        // 送出加入請求
         sendToHost({
           type: 'JOIN',
           playerId: profile.playerId,
@@ -1356,18 +1770,18 @@
           avatar: profile.avatar
         });
       }).catch(e => {
-        setConnIndicator('offline', '讀取房間失敗', String(e));
-        showJoinError(`⚠️ 無法讀取房間資料：${escapeHtml(e.message || e)}`);
+        setConnIndicator('offline', '讀取失敗', String(e));
+        showJoinError(`⚠️ 讀取房間失敗：${escapeHtml(e.message || e)}`);
       });
     }
 
     function manualReconnect() {
       SoundEngine.playClick();
-      if (!currentRoomCode) return showToast('雲端連線正常', 'info');
+      if (!currentRoomCode) return showToast('雲端已就緒', 'info');
       if (isHost) {
         attachHostListeners(currentRoomCode);
         broadcastState();
-        showToast(`🔄 已重新同步房號【${currentRoomCode}】`, 'success');
+        showToast(`🔄 已同步房號【${currentRoomCode}】`, 'success');
       } else {
         joinRoom(currentRoomCode, true);
       }
@@ -1375,8 +1789,7 @@
 
     function leaveRoom(silent = false) {
       if (!silent) SoundEngine.playClick();
-      if (arrangeTimeoutTimer) clearTimeout(arrangeTimeoutTimer);
-      if (arrangeCountdownInterval) clearInterval(arrangeCountdownInterval);
+      clearAllTimers();
       releaseWakeLock();
       clearRoomListeners();
 
@@ -1385,7 +1798,7 @@
       }
 
       isHost = false; currentRoomCode = ''; hostState = null; viewState = null;
-      localArrange = { front: [], back: [], selected: null, sig: '' };
+      localArrange = { front: [], back: [], selected: null, sig: '', peekOrder: [], peeked: [false,false,false,false], peekDone: false };
       if (!silent) clearSavedSession();
       publishUserPresence();
       document.getElementById('chat-log-mini').innerHTML = '';
@@ -1395,9 +1808,6 @@
       setConnIndicator(fbConnected ? 'online' : 'offline', fbConnected ? '雲端已就緒' : '離線中');
     }
 
-    // =========================================================================
-    // 7. 房主狀態機與雲端廣播
-    // =========================================================================
     function sanitizeStateForPlayer(targetId) {
       const revealAll = hostState.phase === 'showdown';
       const targetPlayer = hostState.players.find(p => p.id === targetId);
@@ -1407,6 +1817,7 @@
         roomCode: currentRoomCode,
         phase: hostState.phase,
         rules: { ...hostState.rules },
+        match: { ...hostState.match },
         pot: hostState.pot,
         overtimeRound: hostState.overtimeRound,
         dealerIdx: hostState.dealerIdx,
@@ -1414,13 +1825,18 @@
         currentBet: hostState.currentBet,
         showdownSummary: hostState.showdownSummary,
         arrangeDeadline: hostState.arrangeDeadline,
+        nextRoundDeadline: hostState.nextRoundDeadline || 0,
+        showdownDurationMs: hostState.showdownDurationMs || SHOWDOWN_NORMAL_MS,
+        showdownPaused: !!hostState.showdownPaused,
         players: hostState.players.map(p => {
           const isSelf = p.id === targetId;
           const canRevealHand = (!targetIsSpec && isSelf) || (revealAll && p.status !== 'folded' && !isSpectatorRole(p));
           return {
             id: p.id, friendCode: p.friendCode || '', name: p.name, avatar: p.avatar || '😎',
-            isBot: p.isBot, connState: p.connState, chips: p.chips, status: p.status,
-            arranged: p.arranged, bet: p.bet, acted: p.acted, boughtIn: p.boughtIn,
+            isBot: p.isBot, connState: p.connState, chips: p.chips, totalBuyIn: p.totalBuyIn,
+            rebuyCount: p.rebuyCount || 0, wins: p.wins || 0, fourKnifeCount: p.fourKnifeCount || 0, luoCount: p.luoCount || 0,
+            status: p.status, arranged: p.arranged, bet: p.bet, acted: p.acted,
+            boughtIn: p.boughtIn, giveUpBuyIn: !!p.giveUpBuyIn,
             verdictType: p.verdictType || '', verdictText: p.verdictText || '',
             cards: (isSelf && !targetIsSpec) ? p.cards : [],
             front: canRevealHand ? p.front : [],
@@ -1442,35 +1858,26 @@
           if (p.isBot || p.id === profile.playerId) return;
           updates[`rooms/${currentRoomCode}/views/${p.id}`] = sanitizeStateForPlayer(p.id);
         });
-        if (Object.keys(updates).length > 0) {
-          db.ref().update(updates).catch(e => { lastConnError = String(e); });
-        }
+        if (Object.keys(updates).length > 0) db.ref().update(updates).catch(e => { lastConnError = String(e); });
       }
     }
 
     function broadcastEvent(evt) {
       if (!isHost) return;
       handleTableEvent(evt);
-      if (db && currentRoomCode) {
-        db.ref(`rooms/${currentRoomCode}/events`).push({ ...evt, _ts: Date.now() }).catch(() => {});
-      }
+      if (db && currentRoomCode) db.ref(`rooms/${currentRoomCode}/events`).push({ ...evt, _ts: Date.now() }).catch(() => {});
     }
 
     function sendErrorToPlayer(pid, message) {
       if (pid === profile.playerId) return showToast(message, 'error');
-      if (db && currentRoomCode) {
-        db.ref(`rooms/${currentRoomCode}/errors/${pid}`).push({ message, _ts: Date.now() }).catch(() => {});
-      }
+      if (db && currentRoomCode) db.ref(`rooms/${currentRoomCode}/errors/${pid}`).push({ message, _ts: Date.now() }).catch(() => {});
     }
 
     function sendToHost(payload) {
-      if (isHost) {
-        handleHostReceive(payload, profile.playerId);
-      } else if (db && currentRoomCode) {
+      if (isHost) handleHostReceive(payload, profile.playerId);
+      else if (db && currentRoomCode) {
         db.ref(`rooms/${currentRoomCode}/actions`).push({ ...payload, _senderId: profile.playerId, _ts: Date.now() })
-          .catch(() => showToast('送出失敗，請檢查網路連線', 'error'));
-      } else {
-        showToast('尚未連入房間', 'error');
+          .catch(() => showToast('送出失敗，請檢查網路', 'error'));
       }
     }
 
@@ -1486,42 +1893,38 @@
 
         let existing = hostState.players.find(p => !p.isBot && p.id === incomingId);
         if (existing) {
-          existing.connState = 'online';
-          existing.name = incomingName;
-          existing.avatar = incomingAvatar;
-          existing.friendCode = incomingFriendCode;
-          showToast(`✅ ${existing.name} 已無縫重新連線歸隊！`, 'success');
+          existing.connState = 'online'; existing.name = incomingName; existing.avatar = incomingAvatar; existing.friendCode = incomingFriendCode;
+          showToast(`✅ ${existing.name} 已歸隊`, 'success');
         } else {
-          if (hostState.players.length >= MAX_ROOM_MEMBERS) {
-            return sendErrorToPlayer(incomingId, `房間總人數已達上限（${MAX_ROOM_MEMBERS} 人）`);
-          }
+          if (hostState.players.length >= MAX_ROOM_MEMBERS) return sendErrorToPlayer(incomingId, `人數已達上限`);
           const seatedCount = countSeatedPlayers(hostState.players);
           let initStatus = 'active', initVerdict = '';
-          if (hostState.phase === 'lobby') {
+          if (hostState.phase === 'lobby' || hostState.phase === 'settlement') {
             initStatus = seatedCount < MAX_ACTIVE_SEATS ? 'active' : 'spectator';
             initVerdict = initStatus === 'spectator' ? '👀 滿座旁觀' : '';
           } else {
             initStatus = seatedCount < MAX_ACTIVE_SEATS ? 'waiting' : 'spectator';
-            initVerdict = initStatus === 'waiting' ? '👀 觀戰候位中' : '👀 滿座僅旁觀';
+            initVerdict = initStatus === 'waiting' ? '👀 觀戰候位中' : '👀 滿座旁觀';
           }
 
+          const initChips = hostState.rules.startChips || 1000;
           hostState.players.push({
             id: incomingId, friendCode: incomingFriendCode, name: incomingName, avatar: incomingAvatar,
-            isBot: false, connState: 'online', chips: 1000, status: initStatus,
-            cards: [], front: [], back: [], arranged: false, bet: 0, acted: false, boughtIn: false,
-            verdictType: '', verdictText: initVerdict
+            isBot: false, connState: 'online', chips: initChips, totalBuyIn: initChips,
+            rebuyCount: 0, wins: 0, fourKnifeCount: 0, luoCount: 0,
+            status: initStatus, cards: [], front: [], back: [], arranged: false, bet: 0, acted: false,
+            boughtIn: false, giveUpBuyIn: false, verdictType: '', verdictText: initVerdict
           });
 
           if (initStatus === 'waiting') {
-            showToast(`👀 ${incomingName} 進入觀戰候位（下一局自動上桌）`, 'info');
-            broadcastEvent({ type: 'CHAT', senderId: incomingId, senderName: incomingName, text: '我來觀戰候位囉！等我下一把 🔥' });
+            showToast(`👀 ${incomingName} 進入觀戰候位`, 'info');
+            broadcastEvent({ type: 'CHAT', senderId: incomingId, senderName: incomingName, text: '我來候位囉！等我下一把 🔥' });
           } else {
             showToast(`🎉 ${incomingName} 加入房間`, 'info');
             SoundEngine.playChatPop();
           }
         }
-        broadcastState();
-        return;
+        broadcastState(); return;
       }
 
       if (!pid) return;
@@ -1529,9 +1932,9 @@
       if (msg.type === 'TOGGLE_WAIT_QUEUE') {
         const p = hostState.players.find(x => x.id === pid);
         if (!p || !isSpectatorRole(p)) return;
-        if (p.status === 'waiting') { p.status = 'spectator'; p.verdictText = '🍿 僅旁觀不上桌'; }
+        if (p.status === 'waiting') { p.status = 'spectator'; p.verdictText = '🍿 僅旁觀'; }
         else {
-          if (countSeatedPlayers(hostState.players) >= MAX_ACTIVE_SEATS) return sendErrorToPlayer(pid, '目前牌桌 8 席已滿，暫時無法排入候位');
+          if (countSeatedPlayers(hostState.players) >= MAX_ACTIVE_SEATS) return sendErrorToPlayer(pid, '牌桌 8 席已滿');
           p.status = 'waiting'; p.verdictText = '👀 觀戰候位中';
         }
         broadcastState(); return;
@@ -1545,14 +1948,28 @@
         return;
       }
 
+      if (msg.type === 'PROP' && msg.toId && msg.emoji) {
+        const sender = hostState.players.find(x => x.id === pid);
+        const target = hostState.players.find(x => x.id === msg.toId);
+        if (!sender || !target) return;
+        broadcastEvent({
+          type: 'PROP',
+          fromId: pid, fromName: sender.name,
+          toId: target.id, toName: target.name,
+          emoji: String(msg.emoji).slice(0, 4),
+          label: String(msg.label || '').slice(0, 8)
+        });
+        return;
+      }
+
       if (msg.type === 'ARRANGE' && hostState.phase === 'arrange') {
         const p = hostState.players.find(x => x.id === pid);
         if (!p || p.status !== 'active' || p.arranged) return;
         const { front, back } = msg;
         if (!Array.isArray(front) || !Array.isArray(back) || front.length !== 2 || back.length !== 2) return;
         const fk = evalFourKnife([...front, ...back]);
-        const eF = evaluateTwoCards(front[0], front[1], hostState.rules);
-        const eB = evaluateTwoCards(back[0], back[1], hostState.rules);
+        const eF = evaluateTwoCards(front[0], front[1]);
+        const eB = evaluateTwoCards(back[0], back[1]);
         if (!fk && compareTwoCards(eB, eF) < 0) return;
 
         p.front = front; p.back = back; p.arranged = true;
@@ -1566,19 +1983,32 @@
 
       if (msg.type === 'BUY_IN' && hostState.phase === 'showdown') {
         const p = hostState.players.find(x => x.id === pid);
-        if (!p || p.status === 'active' || isSpectatorRole(p) || p.boughtIn) return;
+        if (!p || p.status === 'active' || isSpectatorRole(p) || p.boughtIn || p.giveUpBuyIn) return;
         const cost = hostState.rules.ante;
         p.chips -= cost; hostState.pot += cost; p.boughtIn = true; p.status = 'active';
         p.verdictType = 'survivor'; p.verdictText = '💰 已買牌復活';
-        broadcastEvent({ type: 'ANNOUNCE', sound: 'chip', speak: `${p.name}買牌復活` });
-        broadcastState(); return;
+        broadcastEvent({ type: 'ANNOUNCE', sound: 'chip', chipFrom: p.id, speak: `${p.name}買牌復活` });
+        broadcastState();
+        checkOvertimeDecisionsDone();
+        return;
+      }
+
+      if (msg.type === 'GIVE_UP_BUY_IN' && hostState.phase === 'showdown') {
+        const p = hostState.players.find(x => x.id === pid);
+        if (!p || p.status === 'active' || isSpectatorRole(p) || p.boughtIn || p.giveUpBuyIn) return;
+        p.giveUpBuyIn = true;
+        p.verdictText = '🏳️ 棄權不復活';
+        broadcastState();
+        checkOvertimeDecisionsDone();
+        return;
       }
 
       if (msg.type === 'REBUY' && hostState.phase === 'showdown') {
         const p = hostState.players.find(x => x.id === pid);
-        if (!p || p.chips > 0) return;
-        p.chips += 1000;
-        broadcastEvent({ type: 'ANNOUNCE', sound: 'chip', speak: `${p.name}補充了一千籌碼` });
+        if (!p || p.chips >= hostState.rules.ante) return;
+        const amt = hostState.rules.startChips || 1000;
+        p.chips += amt; p.totalBuyIn += amt; p.rebuyCount = (p.rebuyCount || 0) + 1;
+        broadcastEvent({ type: 'ANNOUNCE', sound: 'chip', speak: `${p.name}補碼${amt}` });
         broadcastState();
       }
     }
@@ -1589,6 +2019,9 @@
         SoundEngine.speak(`${evt.senderName}說：${evt.text}`);
         showSeatBubble(evt.senderId, evt.text);
         appendMiniChatLog(evt.senderName, evt.text);
+      } else if (evt.type === 'PROP') {
+        animateThrowProp(evt.fromId, evt.toId, evt.emoji);
+        appendMiniChatLog('互動', `${evt.fromName} 對 ${evt.toName} 丟了 ${evt.emoji}`);
       } else if (evt.type === 'ANNOUNCE') {
         if (evt.sound === 'deal') SoundEngine.playDeal();
         else if (evt.sound === 'chip') SoundEngine.playChip();
@@ -1596,30 +2029,46 @@
         else if (evt.sound === 'fourKnife') SoundEngine.playFourKnife();
         else if (evt.sound === 'win') SoundEngine.playWin();
         else if (evt.sound === 'bust') SoundEngine.playBust();
+        else if (evt.sound === 'click') SoundEngine.playClick();
+
+        if (evt.chipFrom) animateChipsToPot(evt.chipFrom, evt.chipCount || 3);
+        if (evt.anteAll && viewState) {
+          viewState.players.filter(p => p.status === 'active').forEach((p, idx) => {
+            setTimeout(() => animateChipsToPot(p.id, 2), idx * 70);
+          });
+        }
+        if (evt.winnerId) animatePotToWinner(evt.winnerId);
         if (evt.bannerTitle) showBigBanner(evt.bannerTitle, evt.bannerSub || '');
         if (evt.speak) SoundEngine.speak(evt.speak, !!evt.priority);
       }
     }
 
     // =========================================================================
-    // 8. 開局、AI 行動與開牌結算
+    // 8. 房主控制、防呆踢人/移旁觀、遊戲流程與嚴格雙壓結算
     // =========================================================================
     function hostUpdateRule(key, val) {
       if (!isHost || !hostState || hostState.phase !== 'lobby') return;
-      SoundEngine.playClick(); hostState.rules[key] = val; broadcastState();
+      SoundEngine.playClick();
+      hostState.rules[key] = val;
+      if (key === 'startChips') {
+        hostState.players.forEach(p => { p.chips = val; p.totalBuyIn = val; p.rebuyCount = 0; });
+      }
+      broadcastState();
     }
 
     function addBot() {
       if (!isHost || !hostState) return;
-      if (countSeatedPlayers(hostState.players) >= MAX_ACTIVE_SEATS) return showToast(`牌桌已達上限 ${MAX_ACTIVE_SEATS} 席`, 'error');
+      if (countSeatedPlayers(hostState.players) >= MAX_ACTIVE_SEATS) return showToast(`已達上限 ${MAX_ACTIVE_SEATS} 席`, 'error');
       SoundEngine.playClick();
       const used = new Set(hostState.players.map(p => p.name));
       const botName = BOT_NAMES.find(n => !used.has(n)) || `電腦${hostState.players.length}`;
+      const initChips = hostState.rules.startChips || 1000;
       hostState.players.push({
         id: 'BOT_' + genCode(5), friendCode: '', name: botName, avatar: '🤖',
-        isBot: true, connState: 'online', chips: 1000, status: 'active',
-        cards: [], front: [], back: [], arranged: false, bet: 0, acted: false, boughtIn: false,
-        verdictType: '', verdictText: ''
+        isBot: true, connState: 'online', chips: initChips, totalBuyIn: initChips,
+        rebuyCount: 0, wins: 0, fourKnifeCount: 0, luoCount: 0,
+        status: 'active', cards: [], front: [], back: [], arranged: false, bet: 0, acted: false,
+        boughtIn: false, giveUpBuyIn: false, verdictType: '', verdictText: ''
       });
       broadcastState();
     }
@@ -1629,21 +2078,185 @@
       SoundEngine.playClick(); hostState.players = hostState.players.filter(p => p.id !== botId); broadcastState();
     }
 
+    // 掛機防呆：房主將玩家移至旁觀或請離房間
+    function hostMovePlayerToSpectator(targetId) {
+      if (!isHost || !hostState || targetId === profile.playerId) return;
+      const p = hostState.players.find(x => x.id === targetId);
+      if (!p) return;
+      SoundEngine.playClick();
+      closeModal('modal-seat-action');
+      p.status = 'spectator'; p.verdictText = '🍿 房主移至旁觀';
+      showToast(`已將 ${p.name} 移至旁觀區`, 'info');
+      broadcastState();
+      if (hostState.phase === 'arrange') checkAllArranged();
+      else if (hostState.phase === 'betting' && hostState.currentTurnId === targetId) advanceBetTurnAfterRemoval(targetId);
+      else if (hostState.phase === 'showdown') checkOvertimeDecisionsDone();
+    }
+
+    function hostKickPlayer(targetId) {
+      if (!isHost || !hostState || targetId === profile.playerId) return;
+      const p = hostState.players.find(x => x.id === targetId);
+      if (!p) return;
+      SoundEngine.playClick();
+      closeModal('modal-seat-action');
+      const wasTurn = hostState.phase === 'betting' && hostState.currentTurnId === targetId;
+      hostState.players = hostState.players.filter(x => x.id !== targetId);
+      if (!p.isBot && db && currentRoomCode) {
+        db.ref(`rooms/${currentRoomCode}/views/${targetId}`).set({ kicked: true }).catch(() => {});
+      }
+      showToast(`已將 ${p.name} 請離房間`, 'info');
+      broadcastState();
+      if (hostState.phase === 'arrange') checkAllArranged();
+      else if (wasTurn) advanceBetTurnAfterRemoval(targetId);
+      else if (hostState.phase === 'showdown') checkOvertimeDecisionsDone();
+    }
+
+    function advanceBetTurnAfterRemoval() {
+      const alive = hostState.players.filter(x => x.status === 'active');
+      if (alive.length <= 1 || alive.every(x => x.acted && x.bet === hostState.currentBet)) return resolveShowdown();
+      const nextP = alive.find(x => !x.acted || x.bet < hostState.currentBet);
+      if (!nextP) return resolveShowdown();
+      hostState.currentTurnId = nextP.id;
+      broadcastState(); triggerBotBetIfNeeded();
+    }
+
+    function hostStartNewMatch() {
+      if (!isHost || !hostState) return;
+      const eligible = hostState.players.filter(p => p.status !== 'spectator');
+      if (eligible.length < 2) return showToast('至少需要 2 位玩家（可先新增電腦）', 'error');
+
+      const startChips = hostState.rules.startChips || 1000;
+      const now = Date.now();
+      hostState.match = {
+        startedAt: now,
+        endAt: hostState.rules.timeLimitMin > 0 ? now + hostState.rules.timeLimitMin * 60000 : 0,
+        roundNum: 0,
+        isFinalHand: false,
+        endReason: ''
+      };
+      hostState.players.forEach(p => {
+        p.chips = startChips; p.totalBuyIn = startChips;
+        p.rebuyCount = 0; p.wins = 0; p.fourKnifeCount = 0; p.luoCount = 0;
+        if (!isSpectatorRole(p)) p.status = 'active';
+      });
+      hostStartGame(false);
+    }
+
+    function checkMatchTimeExpiredHost() {
+      if (!isHost || !hostState || hostState.phase === 'lobby' || hostState.phase === 'settlement') return;
+      if (hostState.match.endAt > 0 && Date.now() >= hostState.match.endAt && !hostState.match.isFinalHand) {
+        hostState.match.isFinalHand = true;
+        hostState.match.endReason = `已達 ${hostState.rules.timeLimitMin} 分鐘時限`;
+        broadcastEvent({ type: 'ANNOUNCE', sound: 'chip', bannerTitle: '🏁 時間到・最後一把！', bannerSub: '本局打完將進入戰績總結算', speak: '時間到，最後一把', priority: true });
+        broadcastState();
+      }
+    }
+
     function hostProceedFromShowdown() {
       if (!isHost || !hostState) return;
-      hostStartGame(!!(hostState.showdownSummary && hostState.showdownSummary.canOvertime));
+      if (showdownTimeoutTimer) { clearTimeout(showdownTimeoutTimer); showdownTimeoutTimer = null; }
+      const isOvertime = !!(hostState.showdownSummary && hostState.showdownSummary.canOvertime);
+      if (!isOvertime && hostState.match.isFinalHand) {
+        return enterSettlementPhase();
+      }
+      hostStartGame(isOvertime);
+    }
+
+    function hostTriggerEarlySettlement() {
+      if (!isHost || !hostState) return;
+      SoundEngine.playClick();
+      if (hostState.phase === 'showdown' && !(hostState.showdownSummary && hostState.showdownSummary.canOvertime)) {
+        hostState.match.endReason = '房主提前結算';
+        enterSettlementPhase();
+      } else {
+        hostState.match.isFinalHand = true;
+        hostState.match.endReason = '房主提前結算';
+        broadcastEvent({ type: 'ANNOUNCE', sound: 'chip', bannerTitle: '🏁 最後一把！', bannerSub: '本局比完將進入總結算', speak: '最後一把，比完結算', priority: true });
+        broadcastState();
+      }
+    }
+
+    function enterSettlementPhase() {
+      if (!isHost || !hostState) return;
+      if (showdownTimeoutTimer) { clearTimeout(showdownTimeoutTimer); showdownTimeoutTimer = null; }
+      if (arrangeTimeoutTimer) { clearTimeout(arrangeTimeoutTimer); arrangeTimeoutTimer = null; }
+      hostState.phase = 'settlement';
+      hostState.nextRoundDeadline = 0;
+      broadcastState();
+      broadcastEvent({ type: 'ANNOUNCE', sound: 'win', bannerTitle: '🏆 本輪戰績結算！', bannerSub: '快來看看誰是今晚大贏家', speak: '本輪結束，戰績總結算', priority: true });
+    }
+
+    function hostToggleShowdownPause() {
+      if (!isHost || !hostState || hostState.phase !== 'showdown') return;
+      SoundEngine.playClick();
+      if (!hostState.showdownPaused) {
+        hostState.showdownPaused = true;
+        if (showdownTimeoutTimer) { clearTimeout(showdownTimeoutTimer); showdownTimeoutTimer = null; }
+        hostState.nextRoundDeadline = 0;
+        broadcastState();
+      } else {
+        hostState.showdownPaused = false;
+        scheduleShowdownAutoNext(hostState.showdownDurationMs || SHOWDOWN_NORMAL_MS);
+      }
+    }
+
+    function scheduleShowdownAutoNext(durationMs) {
+      if (!isHost || !hostState || hostState.phase !== 'showdown') return;
+      if (showdownTimeoutTimer) clearTimeout(showdownTimeoutTimer);
+      hostState.showdownPaused = false;
+      hostState.showdownDurationMs = durationMs;
+      hostState.nextRoundDeadline = Date.now() + durationMs;
+      broadcastState();
+
+      showdownTimeoutTimer = setTimeout(() => {
+        if (!isHost || !hostState || hostState.phase !== 'showdown' || hostState.showdownPaused) return;
+        const isOvertime = !!(hostState.showdownSummary && hostState.showdownSummary.canOvertime);
+        if (isOvertime) {
+          // 時間到：沒按買牌的淘汰者自動視同棄權
+          hostState.players.forEach(p => {
+            if (p.status !== 'active' && !isSpectatorRole(p) && !p.boughtIn) {
+              p.giveUpBuyIn = true;
+            }
+          });
+          hostStartGame(true);
+        } else if (hostState.match.isFinalHand) {
+          enterSettlementPhase();
+        } else {
+          hostStartGame(false);
+        }
+      }, durationMs + 150);
+    }
+
+    function checkOvertimeDecisionsDone() {
+      if (!isHost || !hostState || hostState.phase !== 'showdown') return;
+      if (!(hostState.showdownSummary && hostState.showdownSummary.canOvertime)) return;
+      const undecided = hostState.players.filter(p => !isSpectatorRole(p) && p.status !== 'active' && !p.boughtIn && !p.giveUpBuyIn);
+      if (undecided.length === 0) {
+        // 全員已表態，保留 1.5 秒讓大家看一眼就開始延長賽
+        scheduleShowdownAutoNext(1500);
+      }
     }
 
     function hostStartGame(isOvertime = false) {
       if (!isHost || !hostState) return;
-      const eligible = hostState.players.filter(p => p.status !== 'spectator');
-      if (!isOvertime && eligible.length < 2) return showToast('至少需要 2 位玩家！可按「🤖 新增電腦玩家」單人開打', 'error');
+      if (arrangeTimeoutTimer) { clearTimeout(arrangeTimeoutTimer); arrangeTimeoutTimer = null; }
+      if (showdownTimeoutTimer) { clearTimeout(showdownTimeoutTimer); showdownTimeoutTimer = null; }
 
-      if (arrangeTimeoutTimer) clearTimeout(arrangeTimeoutTimer);
       const promotedNames = [];
-
       if (!isOvertime) {
-        hostState.overtimeRound = 0; hostState.pot = 0;
+        hostState.overtimeRound = 0;
+        hostState.pot = 0;
+        hostState.match.roundNum = (hostState.match.roundNum || 0) + 1;
+
+        if (hostState.rules.roundLimit > 0 && hostState.match.roundNum >= hostState.rules.roundLimit) {
+          hostState.match.isFinalHand = true;
+          hostState.match.endReason = `已完成 ${hostState.rules.roundLimit} 局`;
+        }
+        if (hostState.match.endAt > 0 && Date.now() >= hostState.match.endAt) {
+          hostState.match.isFinalHand = true;
+          hostState.match.endReason = `已達 ${hostState.rules.timeLimitMin} 分鐘時限`;
+        }
+
         let currentSeated = countSeatedPlayers(hostState.players);
         hostState.players.forEach(p => { if (!isSpectatorRole(p)) p.status = 'active'; });
         hostState.players.forEach(p => {
@@ -1652,50 +2265,68 @@
             else { p.status = 'spectator'; p.verdictText = '👀 滿座旁觀'; }
           }
         });
+
         const seatedIdxs = hostState.players.map((p, idx) => !isSpectatorRole(p) ? idx : -1).filter(i => i >= 0);
         if (seatedIdxs.length > 0) {
           const nextIdx = seatedIdxs.find(i => i > hostState.dealerIdx);
           hostState.dealerIdx = nextIdx !== undefined ? nextIdx : seatedIdxs[0];
         }
-        hostState.players.forEach(p => { if (p.status === 'active') { p.chips -= hostState.rules.ante; hostState.pot += hostState.rules.ante; } });
-      } else { hostState.overtimeRound += 1; }
+
+        hostState.players.forEach(p => {
+          if (p.status === 'active') {
+            p.chips -= hostState.rules.ante;
+            hostState.pot += hostState.rules.ante;
+          }
+        });
+      } else {
+        hostState.overtimeRound += 1;
+      }
 
       const activePlayers = hostState.players.filter(p => p.status === 'active');
-      if (activePlayers.length < 2) return showToast('存活玩家不足 2 人，無法開始發牌', 'error');
+      if (activePlayers.length < 2) {
+        showToast('存活人數不足 2 人，已退回大廳', 'error');
+        return hostBackToLobby();
+      }
 
-      const deck = createShuffledDeck();
+      const deck = createShuffledDeck(!!hostState.rules.jokerMode);
       const arrangeMs = (hostState.rules.arrangeSec || 45) * 1000;
-      hostState.phase = 'arrange'; hostState.currentBet = 0; hostState.currentTurnId = null;
-      hostState.showdownSummary = null; hostState.arrangeDeadline = Date.now() + arrangeMs;
+      hostState.phase = 'arrange';
+      hostState.currentBet = 0;
+      hostState.currentTurnId = null;
+      hostState.showdownSummary = null;
+      hostState.nextRoundDeadline = 0;
+      hostState.showdownPaused = false;
+      hostState.arrangeDeadline = Date.now() + arrangeMs;
 
       hostState.players.forEach(p => {
-        p.arranged = false; p.bet = 0; p.acted = false; p.boughtIn = false; p.verdictType = ''; p.verdictText = '';
+        p.arranged = false; p.bet = 0; p.acted = false; p.boughtIn = false; p.giveUpBuyIn = false;
+        p.verdictType = ''; p.verdictText = '';
         if (p.status === 'active') { p.cards = deck.splice(0, 4); p.front = []; p.back = []; }
         else { p.cards = []; p.front = []; p.back = []; p.verdictText = p.status === 'waiting' ? '👀 觀戰候位中' : '🍿 僅旁觀'; }
       });
 
-      localArrange = { front: [], back: [], selected: null, sig: '' };
+      localArrange = { front: [], back: [], selected: null, sig: '', peekOrder: [], peeked: [false,false,false,false], peekDone: false };
       lastTickSec = -1;
       broadcastState();
 
       if (promotedNames.length > 0) {
         const namesStr = promotedNames.join('、');
-        broadcastEvent({ type: 'CHAT', senderId: profile.playerId, senderName: '系統', text: `🎉 候位玩家 ${namesStr} 正式上桌開打！` });
-        broadcastEvent({ type: 'ANNOUNCE', sound: 'deal', bannerTitle: '🎉 候位玩家上桌！', bannerSub: `${namesStr} 加入本局開打`, speak: `候位玩家${namesStr}正式上桌開打`, priority: true });
+        broadcastEvent({ type: 'ANNOUNCE', sound: 'deal', anteAll: !isOvertime, bannerTitle: '🎉 候位上桌！', bannerSub: `${namesStr} 加入開打`, speak: `候位玩家${namesStr}上桌開打`, priority: true });
       } else {
-        broadcastEvent({ type: 'ANNOUNCE', sound: 'deal', speak: isOvertime ? `延長賽第${hostState.overtimeRound}輪重新洗牌發牌` : '發牌囉，請刁牌', priority: true });
+        broadcastEvent({ type: 'ANNOUNCE', sound: 'deal', anteAll: !isOvertime, speak: isOvertime ? `延長賽第${hostState.overtimeRound}輪發牌` : '發牌囉，請咪牌', priority: true });
       }
 
       hostState.players.filter(p => p.isBot && p.status === 'active').forEach((bot, idx) => {
         setTimeout(() => {
           if (!isHost || !hostState || hostState.phase !== 'arrange' || bot.arranged) return;
-          const best = findBestSplit(bot.cards, hostState.rules);
+          const best = findBestSplit(bot.cards);
           bot.front = best.front; bot.back = best.back; bot.arranged = true;
-          const eB = evaluateTwoCards(bot.back[0], bot.back[1], hostState.rules);
-          if (eB.category === 2 && Math.random() < 0.4) broadcastEvent({ type: 'CHAT', senderId: bot.id, senderName: bot.name, text: '這把是囉喔🔥' });
+          const eB = evaluateTwoCards(bot.back[0], bot.back[1]);
+          if (eB.category === 4) broadcastEvent({ type: 'CHAT', senderId: bot.id, senderName: bot.name, text: '王炸啦💥' });
+          else if (eB.category === 2 && Math.random() < 0.35) broadcastEvent({ type: 'CHAT', senderId: bot.id, senderName: bot.name, text: '這把是囉喔🔥' });
           else if (Math.random() < 0.14) broadcastEvent({ type: 'CHAT', senderId: bot.id, senderName: bot.name, text: BOT_QUIPS[Math.floor(Math.random() * BOT_QUIPS.length)] });
           broadcastState(); checkAllArranged();
-        }, 650 + idx * 320);
+        }, 1200 + idx * 450);
       });
 
       arrangeTimeoutTimer = setTimeout(() => {
@@ -1703,19 +2334,20 @@
         let forced = false;
         hostState.players.forEach(p => {
           if (p.status === 'active' && !p.arranged) {
-            const best = findBestSplit(p.cards, hostState.rules);
+            const best = findBestSplit(p.cards);
             p.front = best.front; p.back = best.back; p.arranged = true; forced = true;
           }
         });
-        if (forced) { showToast('⏱️ 刁牌時間到，系統已自動完成智慧配牌', 'info'); broadcastState(); checkAllArranged(); }
+        if (forced) { showToast('⏱️ 時間到，系統自動配牌', 'info'); broadcastState(); checkAllArranged(); }
       }, arrangeMs + 500);
     }
 
     function checkAllArranged() {
       if (!isHost || !hostState || hostState.phase !== 'arrange') return;
       const active = hostState.players.filter(p => p.status === 'active');
+      if (active.length === 0) return hostBackToLobby();
       if (!active.every(p => p.arranged)) return;
-      if (arrangeTimeoutTimer) clearTimeout(arrangeTimeoutTimer);
+      if (arrangeTimeoutTimer) { clearTimeout(arrangeTimeoutTimer); arrangeTimeoutTimer = null; }
 
       if (hostState.rules.bettingEnabled) {
         hostState.phase = 'betting'; hostState.currentBet = 0;
@@ -1734,15 +2366,19 @@
         broadcastEvent({ type: 'ANNOUNCE', sound: 'bust', speak: `${p.name}棄牌` });
       } else if (action === 'call') {
         const diff = Math.max(0, hostState.currentBet - p.bet);
-        if (diff > 0) { p.chips -= diff; p.bet += diff; hostState.pot += diff; broadcastEvent({ type: 'ANNOUNCE', sound: 'chip', speak: `${p.name}跟注` }); }
-        else broadcastEvent({ type: 'ANNOUNCE', sound: 'click', speak: `${p.name}過牌` });
+        if (diff > 0) {
+          p.chips -= diff; p.bet += diff; hostState.pot += diff;
+          broadcastEvent({ type: 'ANNOUNCE', sound: 'chip', chipFrom: p.id, chipCount: 3, speak: `${p.name}跟注` });
+        } else {
+          broadcastEvent({ type: 'ANNOUNCE', sound: 'click', speak: `${p.name}過牌` });
+        }
         p.acted = true;
       } else if (action === 'raise') {
         const targetBet = hostState.currentBet + hostState.rules.ante;
         const diff = targetBet - p.bet;
         p.chips -= diff; p.bet = targetBet; hostState.pot += diff; hostState.currentBet = targetBet;
         hostState.players.forEach(x => { if (x.status === 'active') x.acted = (x.id === pid); });
-        broadcastEvent({ type: 'ANNOUNCE', sound: 'chip', speak: `${p.name}加注` });
+        broadcastEvent({ type: 'ANNOUNCE', sound: 'chip', chipFrom: p.id, chipCount: 4, speak: `${p.name}加注` });
       }
 
       const alive = hostState.players.filter(x => x.status === 'active');
@@ -1768,66 +2404,72 @@
       setTimeout(() => {
         if (!isHost || !hostState || hostState.phase !== 'betting' || hostState.currentTurnId !== turnP.id) return;
         const fk = evalFourKnife([...turnP.front, ...turnP.back]);
-        const eF = evaluateTwoCards(turnP.front[0], turnP.front[1], hostState.rules);
-        const eB = evaluateTwoCards(turnP.back[0], turnP.back[1], hostState.rules);
-        const tierScore = (e) => (e.category === 3 ? 60 + e.score : e.category === 2 ? 45 : e.score * 2);
+        const eF = evaluateTwoCards(turnP.front[0], turnP.front[1]);
+        const eB = evaluateTwoCards(turnP.back[0], turnP.back[1]);
+        const tierScore = (e) => (e.category === 4 ? 120 : e.category === 3 ? 60 + e.score : e.category === 2 ? 45 : e.score * 2);
         const strength = (fk ? 500 : 0) + tierScore(eB) + tierScore(eF);
         const diff = Math.max(0, hostState.currentBet - turnP.bet);
 
         let action = 'call';
-        if (fk || (strength >= 64 && hostState.currentBet < hostState.rules.ante * 3 && Math.random() < 0.45)) action = 'raise';
+        if (fk || (strength >= 66 && hostState.currentBet < hostState.rules.ante * 3 && Math.random() < 0.45)) action = 'raise';
         else if (diff > 0 && strength < 24 && Math.random() < 0.35) action = 'fold';
         processBetAction(turnP.id, action);
-      }, 700);
+      }, 720);
     }
 
     function resolveShowdown() {
-      hostState.phase = 'showdown'; hostState.currentTurnId = null;
+      hostState.phase = 'showdown';
+      hostState.currentTurnId = null;
       const rules = hostState.rules;
       const active = hostState.players.filter(p => p.status === 'active');
 
+      // 0. 其餘全棄牌
       if (active.length === 1) {
         const w = active[0], winPot = hostState.pot;
-        w.chips += winPot; w.verdictType = 'winner'; w.verdictText = `🏆 獨贏收池 +${winPot}`;
-        hostState.showdownSummary = { title: `🏆 ${w.name} 獨贏收池！`, subtitle: `對手全數棄牌，獨得 ${winPot} 籌碼`, canOvertime: false };
-        broadcastState();
-        broadcastEvent({ type: 'ANNOUNCE', sound: 'win', bannerTitle: `🏆 ${w.name} 獲勝！`, bannerSub: `獨得底池 ${winPot} 籌碼`, speak: `${w.name}收下全部底池`, priority: true });
-        return;
+        w.chips += winPot; w.wins = (w.wins || 0) + 1;
+        w.verdictType = 'winner'; w.verdictText = `🏆 獨贏收池 +${winPot}`;
+        hostState.showdownSummary = { title: `🏆 ${w.name} 獨贏收池！`, subtitle: `對手棄牌，收下 ${winPot} 籌碼`, canOvertime: false };
+        broadcastEvent({ type: 'ANNOUNCE', sound: 'win', winnerId: w.id, bannerTitle: `🏆 ${w.name} 獲勝！`, bannerSub: `獨得 ${winPot} 籌碼`, speak: `${w.name}獨贏收池`, priority: true });
+        return scheduleShowdownAutoNext(SHOWDOWN_NORMAL_MS);
       }
 
+      // 1. 檢查倒水與統計牌型
       const validPlayers = [], evalMap = new Map();
-      let anyLuo = false;
+      let anyLuo = false, anyKingBomb = false;
       active.forEach(p => {
         const fk = evalFourKnife([...p.front, ...p.back]);
-        const eF = evaluateTwoCards(p.front[0], p.front[1], rules);
-        const eB = evaluateTwoCards(p.back[0], p.back[1], rules);
-        if (eF.category === 2 || eB.category === 2) anyLuo = true;
+        const eF = evaluateTwoCards(p.front[0], p.front[1]);
+        const eB = evaluateTwoCards(p.back[0], p.back[1]);
+        if (eF.category === 2 || eB.category === 2) { anyLuo = true; p.luoCount = (p.luoCount || 0) + 1; }
+        if (eF.category === 4 || eB.category === 4) anyKingBomb = true;
         evalMap.set(p.id, { fk, f: eF, b: eB });
-        if (!fk && compareTwoCards(eB, eF) < 0) { p.status = 'eliminated'; p.verdictType = 'foul'; p.verdictText = '💀 倒水出局（前墩大於後墩）'; }
-        else validPlayers.push(p);
+        if (!fk && compareTwoCards(eB, eF) < 0) {
+          p.status = 'eliminated'; p.verdictType = 'foul'; p.verdictText = '💀 倒水出局';
+        } else validPlayers.push(p);
       });
 
       if (validPlayers.length === 0) {
-        active.forEach(p => { p.status = 'active'; p.verdictType = 'survivor'; p.verdictText = '⚔️ 全員倒水・進延長賽'; });
-        hostState.showdownSummary = { title: '🔥 全員倒水！進入延長賽！', subtitle: `底池 ${hostState.pot} 保留重發`, canOvertime: true };
-        broadcastState(); return;
+        active.forEach(p => { p.status = 'active'; p.verdictType = 'survivor'; p.verdictText = '⚔️ 進延長賽'; });
+        hostState.showdownSummary = { title: '🔥 全員倒水・進延長賽！', subtitle: `底池 ${hostState.pot} 保留重發`, canOvertime: true };
+        return scheduleShowdownAutoNext(SHOWDOWN_OVERTIME_MS);
       }
 
+      // 2. 四支刀通殺（含鬼牌四支刀比較）
       const fkHolders = validPlayers.filter(p => evalMap.get(p.id).fk);
       if (fkHolders.length > 0) {
-        fkHolders.sort((a, b) => evalMap.get(b.id).fk.rankVal - evalMap.get(a.id).fk.rankVal);
+        fkHolders.sort((a, b) => compareFourKnife(evalMap.get(b.id).fk, evalMap.get(a.id).fk));
         const champ = fkHolders[0], winPot = hostState.pot;
-        champ.chips += winPot;
+        champ.chips += winPot; champ.wins = (champ.wins || 0) + 1; champ.fourKnifeCount = (champ.fourKnifeCount || 0) + 1;
         validPlayers.forEach(p => {
-          if (p.id === champ.id) { p.status = 'active'; p.verdictType = 'winner'; p.verdictText = `🏆 四支刀通殺 +${winPot}`; }
-          else { p.status = 'eliminated'; p.verdictType = 'eliminated'; p.verdictText = `❌ 遭 ${champ.name} 四支刀通殺`; }
+          if (p.id === champ.id) { p.status = 'active'; p.verdictType = 'winner'; p.verdictText = `🏆 ${evalMap.get(champ.id).fk.label} +${winPot}`; }
+          else { p.status = 'eliminated'; p.verdictType = 'eliminated'; p.verdictText = `❌ 遭四支刀通殺`; }
         });
-        hostState.showdownSummary = { title: `🔪 ${champ.name} 亮出四支刀通殺全場！`, subtitle: `${evalMap.get(champ.id).fk.label}，獨得 ${winPot} 籌碼`, canOvertime: false };
-        broadcastState();
-        broadcastEvent({ type: 'ANNOUNCE', sound: 'fourKnife', bannerTitle: '🔪 四支刀通殺！', bannerSub: `${champ.name} 獨得 ${winPot} 籌碼`, speak: `不得了啦！${champ.name}四支刀通殺全場`, priority: true });
-        return;
+        hostState.showdownSummary = { title: `🔪 ${champ.name} 四支刀通殺！`, subtitle: `${evalMap.get(champ.id).fk.label}，獨得 ${winPot} 籌碼`, canOvertime: false };
+        broadcastEvent({ type: 'ANNOUNCE', sound: 'fourKnife', winnerId: champ.id, bannerTitle: '🔪 四支刀通殺！', bannerSub: `${champ.name} 獨得 ${winPot} 籌碼`, speak: `不得了啦！${champ.name}四支刀通殺全場`, priority: true });
+        return scheduleShowdownAutoNext(SHOWDOWN_NORMAL_MS);
       }
 
+      // 3. 嚴格兩兩雙壓淘汰
       const survivors = [];
       validPlayers.forEach(a => {
         const A = evalMap.get(a.id);
@@ -1838,43 +2480,54 @@
           const cmpF = compareTwoCards(B.f, A.f), cmpB = compareTwoCards(B.b, A.b);
           if (cmpF >= 0 && cmpB >= 0 && (cmpF > 0 || cmpB > 0)) { dominator = b; break; }
         }
-        if (dominator) { a.status = 'eliminated'; a.verdictType = 'eliminated'; a.verdictText = `❌ 遭 ${dominator.name} 前後墩雙壓出局`; }
+        if (dominator) { a.status = 'eliminated'; a.verdictType = 'eliminated'; a.verdictText = `❌ 遭 ${dominator.name} 雙壓出局`; }
         else { a.status = 'active'; survivors.push(a); }
       });
 
       if (survivors.length === 1) {
         const w = survivors[0], winPot = hostState.pot;
-        w.chips += winPot; w.verdictType = 'winner'; w.verdictText = `🏆 獨贏收池 +${winPot}`;
-        hostState.showdownSummary = { title: `🏆 ${w.name} 雙壓全場・獨贏收池！`, subtitle: `收下 ${winPot} 籌碼${anyLuo ? '（本局出現「囉」🔥）' : ''}`, canOvertime: false };
-        broadcastState();
-        broadcastEvent({ type: 'ANNOUNCE', sound: anyLuo ? 'luo' : 'win', bannerTitle: `🏆 ${w.name} 獨贏收池！`, bannerSub: `收下底池 ${winPot} 籌碼`, speak: `恭喜${w.name}獨贏收池`, priority: true });
-        return;
+        w.chips += winPot; w.wins = (w.wins || 0) + 1;
+        w.verdictType = 'winner'; w.verdictText = `🏆 雙壓獨贏 +${winPot}`;
+        hostState.showdownSummary = { title: `🏆 ${w.name} 雙壓獨贏！`, subtitle: `收下 ${winPot} 籌碼${anyKingBomb ? '（💥 王炸登場）' : anyLuo ? '（🔥 出現囉）' : ''}`, canOvertime: false };
+        broadcastEvent({ type: 'ANNOUNCE', sound: anyKingBomb ? 'fourKnife' : anyLuo ? 'luo' : 'win', winnerId: w.id, bannerTitle: `🏆 ${w.name} 獨贏收池！`, bannerSub: `收下 ${winPot} 籌碼`, speak: `恭喜${w.name}獨贏收池`, priority: true });
+        return scheduleShowdownAutoNext(SHOWDOWN_NORMAL_MS);
       }
 
-      survivors.forEach(p => { p.verdictType = 'survivor'; p.verdictText = '⚔️ 互有勝負・晉級延長賽（無人雙壓）'; });
-      hostState.showdownSummary = { title: '🔥 互有勝負！保留底池進延長賽！', subtitle: `底池 ${hostState.pot} 保留；無人能前後雙壓所有對手，淘汰者可付 ${rules.ante} 買牌復活`, canOvertime: true };
-      broadcastState();
-      broadcastEvent({ type: 'ANNOUNCE', sound: anyLuo ? 'luo' : 'chip', bannerTitle: '🔥 互有勝負・進延長賽！', bannerSub: `底池 ${hostState.pot} 繼續拚輸贏`, speak: '互有勝負，保留底池進入延長賽', priority: true });
+      // 4. 進入延長賽（8 秒決定買牌復活）
+      survivors.forEach(p => { p.verdictType = 'survivor'; p.verdictText = '⚔️ 晉級延長賽'; });
+      hostState.showdownSummary = {
+        title: '🔥 互有勝負・進延長賽！',
+        subtitle: `底池 ${hostState.pot} 保留；淘汰者 8 秒內可付 ${rules.ante} 買牌復活`,
+        canOvertime: true
+      };
+      broadcastEvent({ type: 'ANNOUNCE', sound: anyLuo ? 'luo' : 'chip', bannerTitle: '🔥 互有勝負・進延長賽！', bannerSub: `8 秒內決定是否買牌復活`, speak: '互有勝負，進入延長賽', priority: true });
 
+      scheduleShowdownAutoNext(SHOWDOWN_OVERTIME_MS);
+
+      // 電腦玩家自動於 1.5~3 秒決定買牌或棄權
       hostState.players.filter(p => p.isBot && p.status !== 'active' && !isSpectatorRole(p)).forEach((bot, idx) => {
         setTimeout(() => {
-          if (!isHost || !hostState || hostState.phase !== 'showdown' || bot.boughtIn) return;
+          if (!isHost || !hostState || hostState.phase !== 'showdown' || bot.boughtIn || bot.giveUpBuyIn) return;
           const cost = hostState.rules.ante;
           if (bot.chips >= cost && Math.random() < 0.6) {
             bot.chips -= cost; hostState.pot += cost; bot.boughtIn = true; bot.status = 'active';
             bot.verdictType = 'survivor'; bot.verdictText = '💰 已買牌復活';
-            broadcastEvent({ type: 'ANNOUNCE', sound: 'chip', speak: `${bot.name}買牌復活` });
-            broadcastState();
+            broadcastEvent({ type: 'ANNOUNCE', sound: 'chip', chipFrom: bot.id, speak: `${bot.name}買牌復活` });
+          } else {
+            bot.giveUpBuyIn = true; bot.verdictText = '🏳️ 棄權不復活';
           }
-        }, 900 + idx * 420);
+          broadcastState();
+          checkOvertimeDecisionsDone();
+        }, 1400 + idx * 550);
       });
     }
 
     function hostBackToLobby() {
       if (!isHost || !hostState) return;
       SoundEngine.playClick();
-      if (arrangeTimeoutTimer) clearTimeout(arrangeTimeoutTimer);
+      clearAllTimers();
       hostState.phase = 'lobby';
+      hostState.nextRoundDeadline = 0;
       let currentSeated = countSeatedPlayers(hostState.players);
       hostState.players.forEach(p => {
         p.verdictType = ''; p.verdictText = '';
@@ -1885,15 +2538,105 @@
     }
 
     // =========================================================================
-    // 9. 玩家互動操作
+    // 9. 觸控咪牌 (搓牌) 與刁牌互動
     // =========================================================================
     function syncLocalArrange(me) {
       if (!me || !me.cards || me.cards.length !== 4) return;
       const sig = me.cards.map(c => c.id).join(',');
       if (localArrange.sig !== sig) {
-        const best = findBestSplit(me.cards, getActiveRules());
-        localArrange = { front: [...best.front], back: [...best.back], selected: null, sig };
+        const best = findBestSplit(me.cards);
+        localArrange = {
+          front: [...best.front],
+          back: [...best.back],
+          selected: null,
+          sig,
+          peekOrder: [...me.cards],
+          peeked: [false, false, false, false],
+          peekDone: !!me.arranged
+        };
       }
+      if (me.arranged) localArrange.peekDone = true;
+    }
+
+    function renderPeekStage() {
+      const grid = document.getElementById('peek-cards-grid');
+      if (!grid) return;
+      grid.innerHTML = localArrange.peekOrder.map((card, idx) => {
+        const isOpen = localArrange.peeked[idx];
+        return `
+          <div class="peek-slot" data-idx="${idx}">
+            <div class="peek-under">${renderCardHTML(card, 'lg')}</div>
+            <div class="peek-cover ${isOpen ? 'revealed' : ''}" id="peek-cover-${idx}">
+              <span class="peek-arrow">⬆️</span>
+              <span>向上搓牌</span>
+            </div>
+          </div>`;
+      }).join('');
+
+      grid.querySelectorAll('.peek-slot').forEach(slot => {
+        const idx = Number(slot.dataset.idx);
+        const cover = slot.querySelector('.peek-cover');
+        if (!cover || localArrange.peeked[idx]) return;
+
+        let startY = 0, moved = false, dragging = false;
+
+        slot.addEventListener('pointerdown', e => {
+          if (localArrange.peeked[idx]) return;
+          dragging = true; moved = false; startY = e.clientY;
+          cover.classList.add('dragging');
+          try { slot.setPointerCapture(e.pointerId); } catch (_) {}
+        });
+
+        slot.addEventListener('pointermove', e => {
+          if (!dragging || localArrange.peeked[idx]) return;
+          const dy = e.clientY - startY; // 向上滑為負值，向下滑為正值
+          if (Math.abs(dy) > 5) moved = true;
+          const clamped = Math.max(-135, Math.min(135, dy));
+          const tilt = (clamped / 135) * 6;
+          cover.style.transform = `translateY(${clamped}px) rotate(${tilt}deg)`;
+        });
+
+        const finishDrag = e => {
+          if (!dragging || localArrange.peeked[idx]) return;
+          dragging = false;
+          cover.classList.remove('dragging');
+          const dy = e.clientY - startY;
+          if (!moved || Math.abs(dy) >= 48) {
+            revealSinglePeekCard(idx);
+          } else {
+            cover.style.transform = '';
+          }
+        };
+
+        slot.addEventListener('pointerup', finishDrag);
+        slot.addEventListener('pointercancel', finishDrag);
+      });
+    }
+
+    function revealSinglePeekCard(idx) {
+      if (localArrange.peeked[idx]) return;
+      localArrange.peeked[idx] = true;
+      const cover = document.getElementById('peek-cover-' + idx);
+      if (cover) { cover.style.transform = ''; cover.classList.add('revealed'); }
+      const c = localArrange.peekOrder[idx];
+      if (c && c.isJoker) SoundEngine.playLuoGong();
+      else SoundEngine.playCard();
+
+      if (localArrange.peeked.every(Boolean)) {
+        setTimeout(() => {
+          if (!localArrange.peekDone) {
+            localArrange.peekDone = true;
+            renderArrangePhase();
+          }
+        }, 380);
+      }
+    }
+
+    function revealAllPeekCards() {
+      SoundEngine.playDeal();
+      localArrange.peeked = [true, true, true, true];
+      localArrange.peekDone = true;
+      renderArrangePhase();
     }
 
     function onTapArrangeCard(zone, idx) {
@@ -1914,19 +2657,21 @@
       const me = viewState && viewState.players.find(p => p.id === profile.playerId);
       if (!me || !me.cards || me.cards.length !== 4) return;
       SoundEngine.playDeal();
-      const best = findBestSplit(me.cards, getActiveRules());
+      const best = findBestSplit(me.cards);
       localArrange.front = [...best.front]; localArrange.back = [...best.back]; localArrange.selected = null;
       renderArrangePhase();
     }
 
     function confirmArrange() {
       if (localArrange.front.length !== 2 || localArrange.back.length !== 2) return;
-      const rules = getActiveRules();
       const fk = evalFourKnife([...localArrange.front, ...localArrange.back]);
-      const eF = evaluateTwoCards(localArrange.front[0], localArrange.front[1], rules);
-      const eB = evaluateTwoCards(localArrange.back[0], localArrange.back[1], rules);
-      if (!fk && compareTwoCards(eB, eF) < 0) { SoundEngine.playBust(); return showToast('⚠️ 倒水！前墩不可大於後墩，請點「🔄 前後互換」', 'error'); }
-      if (fk) SoundEngine.playFourKnife();
+      const eF = evaluateTwoCards(localArrange.front[0], localArrange.front[1]);
+      const eB = evaluateTwoCards(localArrange.back[0], localArrange.back[1]);
+      if (!fk && compareTwoCards(eB, eF) < 0) {
+        SoundEngine.playBust(); haptic('error');
+        return showToast('⚠️ 倒水！前墩不可大於後墩', 'error');
+      }
+      if (fk || eB.category === 4) SoundEngine.playFourKnife();
       else if (eB.category === 2 || eF.category === 2) SoundEngine.playLuoGong();
       else SoundEngine.playClick();
       sendToHost({ type: 'ARRANGE', front: localArrange.front, back: localArrange.back });
@@ -1934,6 +2679,7 @@
 
     function sendBetAction(action) { SoundEngine.playClick(); sendToHost({ type: 'BET', action }); }
     function sendBuyIn() { SoundEngine.playChip(); sendToHost({ type: 'BUY_IN' }); }
+    function sendGiveUpBuyIn() { SoundEngine.playClick(); sendToHost({ type: 'GIVE_UP_BUY_IN' }); }
     function sendRebuy() { SoundEngine.playChip(); sendToHost({ type: 'REBUY' }); }
     function toggleWaitQueue() { SoundEngine.playClick(); sendToHost({ type: 'TOGGLE_WAIT_QUEUE' }); }
     function sendQuickChat(text) { if (currentRoomCode) sendToHost({ type: 'CHAT', text }); }
@@ -1942,6 +2688,38 @@
       chatCollapsed = !chatCollapsed;
       document.getElementById('chat-collapsible-body').classList.toggle('hidden', chatCollapsed);
       document.getElementById('btn-toggle-chat-collapse').textContent = chatCollapsed ? '展開 ▴' : '收合 ▾';
+    }
+
+    // 座位點擊：互動道具 + 房主防呆管理
+    function openSeatActionModal(targetId) {
+      if (!viewState || targetId === profile.playerId) return;
+      const p = viewState.players.find(x => x.id === targetId);
+      if (!p) return;
+      selectedSeatTargetId = targetId;
+      document.getElementById('seat-modal-title').textContent = `🎯 與 ${p.avatar || '😎'} ${p.name} 互動`;
+
+      const extra = document.getElementById('seat-modal-extra');
+      let html = '';
+      if (!p.isBot && p.friendCode && !isFriendCodeSaved(p.friendCode)) {
+        html += `<button class="btn btn-sm btn-gold btn-full" onclick="addFriendFromTable('${p.id}'); closeModal('modal-seat-action');">➕ 加為好友</button>`;
+      }
+      if (isHost) {
+        html += `<div style="border-top:1px solid rgba(52,211,153,0.25); padding-top:8px; margin-top:4px;" class="stack-sm">
+          <div class="muted" style="font-size:11px;">🛡️ 房主防呆管理（若對方掛機離線）</div>
+          <div class="grid-2">
+            ${!isSpectatorRole(p) ? `<button class="btn btn-xs btn-sky" onclick="hostMovePlayerToSpectator('${p.id}')">👀 移至旁觀</button>` : '<div></div>'}
+            <button class="btn btn-xs btn-danger" onclick="hostKickPlayer('${p.id}')">🚪 請離房間</button>
+          </div>
+        </div>`;
+      }
+      extra.innerHTML = html;
+      openModal('modal-seat-action');
+    }
+
+    function sendPropToTarget(emoji, label) {
+      if (!selectedSeatTargetId) return;
+      closeModal('modal-seat-action');
+      sendToHost({ type: 'PROP', toId: selectedSeatTargetId, emoji, label });
     }
 
     // =========================================================================
@@ -1962,8 +2740,9 @@
     }
 
     function renderCardHTML(card, size = 'lg', zone = '', idx = 0, isSelected = false) {
-      const clickAttr = size === 'lg' ? `onclick="onTapArrangeCard('${zone}', ${idx})"` : '';
-      return `<div class="poker-card ${card.red ? 'red' : 'black'} ${size === 'sm' ? 'sm' : ''} ${isSelected ? 'selected' : ''}" ${clickAttr}>
+      const clickAttr = (size === 'lg' && zone) ? `onclick="onTapArrangeCard('${zone}', ${idx})"` : '';
+      const colorCls = card.isJoker ? (card.red ? 'joker-red' : 'joker-black') : (card.red ? 'red' : 'black');
+      return `<div class="poker-card ${colorCls} ${size === 'sm' ? 'sm' : ''} ${isSelected ? 'selected' : ''}" ${clickAttr}>
         <div class="card-corner"><span class="card-rank">${card.rank}</span><span class="card-suit-sm">${card.suit}</span></div>
         <div class="card-center-suit">${card.suit}</div></div>`;
     }
@@ -1975,7 +2754,7 @@
       const isSpec = isSpectatorRole(me) && viewState.phase !== 'lobby';
       const presets = isSpec
         ? [{ text: '等我下一把！🔥', cls: 'gold' }, { text: '這把殺很大！💰', cls: '' }, { text: '這把是囉喔🔥', cls: 'hot' }, { text: '哈哈哈😂', cls: '' }]
-        : [{ text: '這把是囉喔🔥', cls: 'hot' }, { text: '快點啦要天亮了⏱️', cls: '' }, { text: '這把四支刀喔🔪', cls: 'hot' }, { text: '穩了穩了😎', cls: '' }, { text: '救命啊鱉十💀', cls: '' }, { text: '雙殺收錢💰', cls: 'gold' }, { text: '再來一局🔥', cls: '' }, { text: '哈哈哈😂', cls: '' }];
+        : [{ text: '這把是囉喔🔥', cls: 'hot' }, { text: '快點啦要天亮了⏱️', cls: '' }, { text: '這把四支刀喔🔪', cls: 'hot' }, { text: '穩了穩了😎', cls: '' }, { text: '救命啊鱉十💀', cls: '' }, { text: '雙殺收錢💰', cls: 'gold' }, { text: '哈哈哈😂', cls: '' }];
       box.innerHTML = presets.map(p => `<button class="taunt-chip ${p.cls}" onclick="sendQuickChat('${p.text}')">${p.text}</button>`).join('');
     }
 
@@ -1984,15 +2763,20 @@
     function renderLobby() {
       const rules = viewState.rules || DEFAULT_RULES;
       const seatedCount = countSeatedPlayers(viewState.players);
-      document.getElementById('lobby-role-tag').textContent = isHost ? '👑 房主（可設定規則）' : '😎 房客（同步房主規則）';
+      document.getElementById('lobby-role-tag').textContent = isHost ? '👑 房主' : '😎 房客';
       document.getElementById('lobby-room-code').textContent = currentRoomCode;
       document.getElementById('lobby-player-count').textContent = seatedCount;
-      document.getElementById('wakelock-hint').classList.toggle('hidden', !isHost);
 
       document.querySelectorAll('.ante-btn').forEach(b => { b.disabled = !isHost; b.classList.toggle('active', Number(b.dataset.ante) === rules.ante); });
-      document.querySelectorAll('.jqk-btn').forEach(b => { b.disabled = !isHost; b.classList.toggle('active', rules.jqkMode === b.dataset.val); });
-      document.querySelectorAll('.luo-btn').forEach(b => { b.disabled = !isHost; b.classList.toggle('active', rules.luoCompare === b.dataset.val); });
+      document.querySelectorAll('.chips-btn').forEach(b => { b.disabled = !isHost; b.classList.toggle('active', Number(b.dataset.val) === rules.startChips); });
+      document.querySelectorAll('.limit-time-btn').forEach(b => { b.disabled = !isHost; b.classList.toggle('active', Number(b.dataset.val) === rules.timeLimitMin); });
+      document.querySelectorAll('.limit-round-btn').forEach(b => { b.disabled = !isHost; b.classList.toggle('active', Number(b.dataset.val) === rules.roundLimit); });
       document.querySelectorAll('.time-btn').forEach(b => { b.disabled = !isHost; b.classList.toggle('active', Number(b.dataset.sec) === rules.arrangeSec); });
+
+      const jokerBtn = document.getElementById('btn-toggle-joker');
+      jokerBtn.disabled = !isHost;
+      jokerBtn.textContent = rules.jokerMode ? '🃏 開啟（含鬼牌）' : '關閉（52張）';
+      jokerBtn.className = rules.jokerMode ? 'btn btn-xs btn-purple' : 'btn btn-xs btn-dark';
 
       const betBtn = document.getElementById('btn-toggle-betting');
       betBtn.disabled = !isHost; betBtn.textContent = rules.bettingEnabled ? '開啟' : '關閉';
@@ -2016,70 +2800,101 @@
             </div>
             <div class="row" style="gap:5px; flex-shrink:0;">
               ${statusTag}
-              ${canAdd ? `<button class="btn btn-xs btn-gold" onclick="addFriendFromTable('${p.id}')">+ 好友</button>` : ''}
+              ${canAdd ? `<button class="btn btn-xs btn-gold" onclick="addFriendFromTable('${p.id}')">+友</button>` : ''}
               ${isHost && p.isBot ? `<button class="btn btn-xs btn-danger" onclick="removeBot('${p.id}')">移除</button>` : ''}
+              ${isHost && !p.isBot && p.id !== profile.playerId ? `<button class="btn btn-xs btn-danger" onclick="hostKickPlayer('${p.id}')">踢</button>` : ''}
             </div>
           </div>`;
       }).join('');
     }
 
+    function startMatchClockUI() {
+      if (matchClockInterval) clearInterval(matchClockInterval);
+      const updateClock = () => {
+        if (!viewState || viewState.phase === 'lobby' || viewState.phase === 'settlement') return;
+        const m = viewState.match || createDefaultMatch();
+        const timeEl = document.getElementById('match-time-label');
+        if (m.endAt > 0) {
+          timeEl.classList.remove('hidden');
+          const rem = Math.max(0, Math.ceil((m.endAt - Date.now()) / 1000));
+          const mm = String(Math.floor(rem / 60)).padStart(2, '0');
+          const ss = String(rem % 60).padStart(2, '0');
+          timeEl.textContent = `⏱️ ${mm}:${ss}`;
+          if (isHost) checkMatchTimeExpiredHost();
+        } else {
+          timeEl.classList.add('hidden');
+        }
+      };
+      updateClock();
+      matchClockInterval = setInterval(updateClock, 1000);
+    }
+
     function renderGameTable() {
+      const rules = viewState.rules || DEFAULT_RULES;
+      const match = viewState.match || createDefaultMatch();
       const me = viewState.players.find(p => p.id === profile.playerId);
       const isMeSpec = isSpectatorRole(me);
 
+      document.getElementById('match-round-label').textContent = rules.roundLimit > 0
+        ? `第 ${match.roundNum || 1} / ${rules.roundLimit} 局`
+        : `第 ${match.roundNum || 1} 局`;
+      document.getElementById('match-joker-tag').classList.toggle('hidden', !rules.jokerMode);
+      document.getElementById('match-final-badge').classList.toggle('hidden', !match.isFinalHand || viewState.phase === 'settlement');
+      document.getElementById('btn-host-early-settle').classList.toggle('hidden', !isHost || viewState.phase === 'settlement');
+      startMatchClockUI();
+
       document.getElementById('game-pot').textContent = viewState.pot;
       document.getElementById('my-chips').textContent = me ? me.chips : 0;
-      const phaseMap = { arrange: '🃏 刁牌階段', betting: '💰 喊注階段', showdown: '🎴 開牌結算' };
+      const phaseMap = { arrange: '🃏 咪牌 / 刁牌', betting: '💰 喊注階段', showdown: '🎴 開牌結算', settlement: '🏆 戰績總結算' };
       document.getElementById('game-phase-badge').textContent = phaseMap[viewState.phase] || '';
 
       const otEl = document.getElementById('game-overtime-badge');
-      if (viewState.overtimeRound > 0) { otEl.classList.remove('hidden'); otEl.textContent = `🔥 延長賽 第 ${viewState.overtimeRound} 輪`; }
-      else otEl.classList.add('hidden');
+      if (viewState.overtimeRound > 0 && viewState.phase !== 'settlement') {
+        otEl.classList.remove('hidden'); otEl.textContent = `🔥 延長賽 第 ${viewState.overtimeRound} 輪`;
+      } else otEl.classList.add('hidden');
 
       const selfSpecBanner = document.getElementById('spectator-self-banner');
-      if (isMeSpec && me) {
+      if (isMeSpec && me && viewState.phase !== 'settlement') {
         selfSpecBanner.classList.remove('hidden');
         const isWaiting = me.status === 'waiting';
-        document.getElementById('spectator-banner-title').textContent = isWaiting ? '👀 觀戰候位中' : '🍿 僅旁觀模式（不上桌）';
-        document.getElementById('spectator-banner-desc').textContent = isWaiting ? '本局（含延長賽）結束後，下一局將自動為你發牌入座！' : '目前已設為僅旁觀不發牌，點右側按鈕可隨時切回候位。';
+        document.getElementById('spectator-banner-title').textContent = isWaiting ? '👀 觀戰候位中' : '🍿 僅旁觀';
+        document.getElementById('spectator-banner-desc').textContent = isWaiting ? '本局結束後自動入座發牌' : '點右側可切換回候位';
         const btn = document.getElementById('btn-toggle-wait-queue');
-        btn.textContent = isWaiting ? '✅ 候位下一局上桌' : '🍿 僅旁觀不上桌';
+        btn.textContent = isWaiting ? '✅ 候位上桌' : '🍿 僅旁觀';
         btn.className = isWaiting ? 'btn btn-xs btn-gold' : 'btn btn-xs btn-dark';
       } else selfSpecBanner.classList.add('hidden');
 
       const spectators = viewState.players.filter(p => isSpectatorRole(p));
       const specBar = document.getElementById('spectator-queue-bar');
-      if (spectators.length > 0) {
+      if (spectators.length > 0 && viewState.phase !== 'settlement') {
         specBar.classList.remove('hidden');
-        document.getElementById('spectator-queue-list').innerHTML = spectators.map(sp => {
-          const canAdd = !sp.isBot && sp.id !== profile.playerId && sp.friendCode && !isFriendCodeSaved(sp.friendCode);
-          return `<span id="seat-${sp.id}" class="spectator-chip">
+        document.getElementById('spectator-queue-list').innerHTML = spectators.map(sp =>
+          `<span id="seat-${sp.id}" class="spectator-chip" onclick="openSeatActionModal('${sp.id}')">
             <span>${escapeHtml(sp.avatar || '👀')}</span><span>${escapeHtml(sp.name)}</span>
             <span style="color:#fde68a; font-size:10px;">${sp.status === 'waiting' ? '(候位)' : '(旁觀)'}</span>
-            ${canAdd ? `<button class="btn btn-xs btn-gold" style="padding:1px 5px; min-height:20px;" onclick="addFriendFromTable('${sp.id}')">+友</button>` : ''}
-          </span>`;
-        }).join('');
+          </span>`).join('');
       } else specBar.classList.add('hidden');
 
       const seated = viewState.players.filter(p => !isSpectatorRole(p));
+      document.getElementById('opponents-grid').classList.toggle('hidden', viewState.phase === 'settlement');
       document.getElementById('opponents-grid').innerHTML = seated.map(p => {
         const realIdx = viewState.players.findIndex(x => x.id === p.id);
         const isTurn = viewState.phase === 'betting' && viewState.currentTurnId === p.id;
         const isDealer = realIdx === viewState.dealerIdx;
         const isMe = p.id === profile.playerId;
-        const canAdd = !p.isBot && !isMe && p.friendCode && !isFriendCodeSaved(p.friendCode);
+        const isWinGlow = viewState.phase === 'showdown' && p.verdictType === 'winner';
 
         let statusHtml = '';
         if (!p.isBot && p.connState === 'away') statusHtml = '<span style="color:#fde047;">🟡 暫離</span>';
         else if (p.status === 'folded') statusHtml = '<span style="color:#fca5a5;">🏳️ 棄牌</span>';
         else if (p.status === 'eliminated') statusHtml = '<span style="color:#fca5a5;">❌ 出局</span>';
-        else if (viewState.phase === 'arrange') statusHtml = p.arranged ? '<span style="color:#6ee7b7;">✅ 已鎖定</span>' : '<span style="color:#fde68a;">⏳ 刁牌中</span>';
+        else if (viewState.phase === 'arrange') statusHtml = p.arranged ? '<span style="color:#6ee7b7;">✅ 已鎖定</span>' : '<span style="color:#fde68a;">🤏 咪牌中</span>';
         else if (viewState.phase === 'betting') statusHtml = `<span style="color:#e2e8f0;">下注 ${p.bet}</span>`;
         else statusHtml = `<span style="color:#fde68a; font-weight:800;">${p.verdictType === 'winner' ? '🏆 獨贏' : '⚔️ 存活'}</span>`;
 
         const dimmed = p.status !== 'active' && viewState.phase !== 'showdown';
         return `
-          <div id="seat-${p.id}" class="seat-card ${isTurn ? 'turn-active' : ''} ${isMe ? 'is-me' : ''} ${dimmed ? 'dimmed' : ''}">
+          <div id="seat-${p.id}" class="seat-card ${!isMe ? 'clickable' : ''} ${isTurn ? 'turn-active' : ''} ${isMe ? 'is-me' : ''} ${isWinGlow ? 'winner-glow' : ''} ${dimmed ? 'dimmed' : ''}" ${!isMe ? `onclick="openSeatActionModal('${p.id}')"` : ''}>
             <div class="row-between" style="gap:4px;">
               <div class="row" style="gap:4px; min-width:0;">
                 <span>${p.isBot ? '🤖' : escapeHtml(p.avatar || '😎')}</span>
@@ -2090,10 +2905,7 @@
             </div>
             <div class="row-between" style="margin-top:6px; font-size:11px;">
               <span>${statusHtml}</span>
-              <div class="row" style="gap:4px;">
-                ${canAdd ? `<button class="btn btn-xs btn-gold" style="padding:1px 6px; min-height:20px;" onclick="addFriendFromTable('${p.id}')">+友</button>` : ''}
-                ${p.status === 'active' && viewState.phase !== 'showdown' ? '<div class="mini-backs"><span class="mini-back"></span><span class="mini-back"></span><span class="mini-back"></span><span class="mini-back"></span></div>' : ''}
-              </div>
+              ${p.status === 'active' && viewState.phase !== 'showdown' ? '<div class="mini-backs"><span class="mini-back"></span><span class="mini-back"></span><span class="mini-back"></span><span class="mini-back"></span></div>' : ''}
             </div>
           </div>`;
       }).join('');
@@ -2101,11 +2913,17 @@
       document.getElementById('phase-arrange').classList.toggle('hidden', viewState.phase !== 'arrange');
       document.getElementById('phase-betting').classList.toggle('hidden', viewState.phase !== 'betting');
       document.getElementById('phase-showdown').classList.toggle('hidden', viewState.phase !== 'showdown');
+      document.getElementById('phase-settlement').classList.toggle('hidden', viewState.phase !== 'settlement');
 
       if (viewState.phase === 'arrange') { renderArrangePhase(); startArrangeCountdownUI(); }
-      else if (arrangeCountdownInterval) clearInterval(arrangeCountdownInterval);
+      else if (arrangeCountdownInterval) { clearInterval(arrangeCountdownInterval); arrangeCountdownInterval = null; }
+
       if (viewState.phase === 'betting') renderBettingPhase();
-      if (viewState.phase === 'showdown') renderShowdownPhase();
+
+      if (viewState.phase === 'showdown') { renderShowdownPhase(); startShowdownCountdownUI(); }
+      else if (showdownCountdownInterval) { clearInterval(showdownCountdownInterval); showdownCountdownInterval = null; }
+
+      if (viewState.phase === 'settlement') renderSettlementPhase();
     }
 
     function startArrangeCountdownUI() {
@@ -2120,51 +2938,113 @@
         bar.style.width = `${Math.min(100, (remMs / totalMs) * 100)}%`;
         bar.classList.toggle('urgent', sec <= 10);
         const me = viewState.players.find(p => p.id === profile.playerId);
-        if (me && me.status === 'active' && !me.arranged && sec <= 5 && sec > 0 && sec !== lastTickSec) { lastTickSec = sec; SoundEngine.playTick(); }
+        // 剩餘 8 秒若還在咪牌自動全翻避免超時
+        if (me && me.status === 'active' && !me.arranged && !localArrange.peekDone && sec <= 8) {
+          revealAllPeekCards();
+        }
+        if (me && me.status === 'active' && !me.arranged && sec <= 5 && sec > 0 && sec !== lastTickSec) {
+          lastTickSec = sec; SoundEngine.playTick();
+        }
       };
       tick();
       arrangeCountdownInterval = setInterval(tick, 300);
     }
 
+    function startShowdownCountdownUI() {
+      if (showdownCountdownInterval) clearInterval(showdownCountdownInterval);
+      const box = document.getElementById('showdown-countdown-box');
+      const label = document.getElementById('showdown-countdown-label');
+      const bar = document.getElementById('showdown-timer-bar');
+      const pauseBtn = document.getElementById('btn-pause-countdown');
+
+      const tick = () => {
+        if (!viewState || viewState.phase !== 'showdown') return clearInterval(showdownCountdownInterval);
+        const sum = viewState.showdownSummary || {};
+        const isOvertime = !!sum.canOvertime;
+        const isFinal = !isOvertime && viewState.match && viewState.match.isFinalHand;
+
+        pauseBtn.classList.toggle('hidden', !isHost);
+        pauseBtn.textContent = viewState.showdownPaused ? '▶️ 繼續' : '⏸️ 暫停';
+
+        if (viewState.showdownPaused) {
+          box.classList.remove('hidden');
+          label.textContent = '⏸️ 房主已暫停倒數';
+          return;
+        }
+        if (!viewState.nextRoundDeadline) { box.classList.add('hidden'); return; }
+
+        box.classList.remove('hidden');
+        const total = viewState.showdownDurationMs || (isOvertime ? SHOWDOWN_OVERTIME_MS : SHOWDOWN_NORMAL_MS);
+        const remMs = Math.max(0, viewState.nextRoundDeadline - Date.now());
+        const sec = Math.ceil(remMs / 1000);
+        bar.style.width = `${Math.min(100, (remMs / total) * 100)}%`;
+        bar.classList.toggle('urgent', isOvertime || sec <= 2);
+
+        if (isOvertime) label.textContent = `🔥 ${sec} 秒後進延長賽（未按買牌視同棄權）`;
+        else if (isFinal) label.textContent = `🏆 ${sec} 秒後進入總結算`;
+        else label.textContent = `⏳ ${sec} 秒後自動開始下一局`;
+      };
+      tick();
+      showdownCountdownInterval = setInterval(tick, 200);
+    }
+
     function renderArrangePhase() {
-      const rules = getActiveRules();
       const me = viewState.players.find(p => p.id === profile.playerId);
       const isMeSpec = isSpectatorRole(me);
 
-      const frontBox = document.getElementById('front-zone-box'), backBox = document.getElementById('back-zone-box');
-      const foulBox = document.getElementById('foul-warning'), fkBox = document.getElementById('four-knife-banner');
-      const ctrlBox = document.getElementById('arrange-controls'), waitMsg = document.getElementById('arrange-waiting-msg');
+      const peekBox = document.getElementById('peek-stage-box');
+      const boardBox = document.getElementById('arrange-board-box');
+      const headerTitle = document.getElementById('arrange-header-title');
+      const waitMsg = document.getElementById('arrange-waiting-msg');
       const specBox = document.getElementById('arrange-spectator-box');
 
       if (!me || me.status !== 'active') {
-        frontBox.classList.add('hidden'); backBox.classList.add('hidden'); foulBox.classList.add('hidden');
-        fkBox.classList.add('hidden'); ctrlBox.classList.add('hidden');
+        peekBox.classList.add('hidden'); boardBox.classList.add('hidden');
         waitMsg.classList.toggle('hidden', isMeSpec); specBox.classList.toggle('hidden', !isMeSpec);
+        headerTitle.textContent = isMeSpec ? '👀 觀戰中' : '⏳ 等待其他玩家';
         if (!isMeSpec) waitMsg.textContent = '👀 本輪淘汰中，等待其他玩家刁牌...';
         return;
       }
 
-      frontBox.classList.remove('hidden'); backBox.classList.remove('hidden'); specBox.classList.add('hidden');
+      specBox.classList.add('hidden');
       syncLocalArrange(me);
+
+      if (!localArrange.peekDone && !me.arranged) {
+        headerTitle.textContent = '🤏 滑動搓牌咪牌';
+        peekBox.classList.remove('hidden');
+        boardBox.classList.add('hidden');
+        waitMsg.classList.add('hidden');
+        renderPeekStage();
+        return;
+      }
+
+      headerTitle.textContent = '🃏 刁牌（點兩張牌互換）';
+      peekBox.classList.add('hidden');
+      boardBox.classList.remove('hidden');
 
       const frontCards = me.arranged ? me.front : localArrange.front;
       const backCards = me.arranged ? me.back : localArrange.back;
       const fk = evalFourKnife([...frontCards, ...backCards]);
-      const eF = evaluateTwoCards(frontCards[0], frontCards[1], rules);
-      const eB = evaluateTwoCards(backCards[0], backCards[1], rules);
+      const eF = evaluateTwoCards(frontCards[0], frontCards[1]);
+      const eB = evaluateTwoCards(backCards[0], backCards[1]);
       const isFoul = !fk && compareTwoCards(eB, eF) < 0;
 
       const fBadge = document.getElementById('front-eval-badge'), bBadge = document.getElementById('back-eval-badge');
       fBadge.textContent = eF.label; fBadge.className = `tag ${eF.badgeCls}`;
       bBadge.textContent = eB.label; bBadge.className = `tag ${eB.badgeCls}`;
-      frontBox.classList.toggle('foul', isFoul); backBox.classList.toggle('foul', isFoul);
+      document.getElementById('front-zone-box').classList.toggle('foul', isFoul);
+      document.getElementById('back-zone-box').classList.toggle('foul', isFoul);
 
-      document.getElementById('front-cards-slot').innerHTML = frontCards.map((c, idx) => renderCardHTML(c, 'lg', 'front', idx, !me.arranged && localArrange.selected && localArrange.selected.zone === 'front' && localArrange.selected.idx === idx)).join('');
-      document.getElementById('back-cards-slot').innerHTML = backCards.map((c, idx) => renderCardHTML(c, 'lg', 'back', idx, !me.arranged && localArrange.selected && localArrange.selected.zone === 'back' && localArrange.selected.idx === idx)).join('');
+      document.getElementById('front-cards-slot').innerHTML = frontCards.map((c, idx) =>
+        renderCardHTML(c, 'lg', 'front', idx, !me.arranged && localArrange.selected && localArrange.selected.zone === 'front' && localArrange.selected.idx === idx)).join('');
+      document.getElementById('back-cards-slot').innerHTML = backCards.map((c, idx) =>
+        renderCardHTML(c, 'lg', 'back', idx, !me.arranged && localArrange.selected && localArrange.selected.zone === 'back' && localArrange.selected.idx === idx)).join('');
 
-      fkBox.classList.toggle('hidden', !fk); foulBox.classList.toggle('hidden', !isFoul);
-      ctrlBox.classList.toggle('hidden', me.arranged); waitMsg.classList.toggle('hidden', !me.arranged);
-      if (me.arranged) waitMsg.textContent = '✅ 已鎖定牌型，等待其他玩家完成...';
+      document.getElementById('four-knife-banner').classList.toggle('hidden', !fk);
+      document.getElementById('foul-warning').classList.toggle('hidden', !isFoul);
+      document.getElementById('arrange-controls').classList.toggle('hidden', me.arranged);
+      waitMsg.classList.toggle('hidden', !me.arranged);
+      if (me.arranged) waitMsg.textContent = '✅ 已鎖定牌型，等待其他玩家...';
       document.getElementById('btn-confirm-arrange').disabled = isFoul;
     }
 
@@ -2175,20 +3055,20 @@
       const turnP = viewState.players.find(p => p.id === viewState.currentTurnId);
       const isMyTurn = !isMeSpec && me && me.status === 'active' && viewState.currentTurnId === profile.playerId;
 
-      document.getElementById('betting-turn-label').textContent = isMyTurn ? '👉 輪到你喊注行動！' : `⏳ 輪到 ${turnP ? turnP.name : '--'} 思考中...`;
+      document.getElementById('betting-turn-label').textContent = isMyTurn ? '👉 輪到你喊注！' : `⏳ 輪到 ${turnP ? turnP.name : '--'} 思考...`;
       document.getElementById('betting-current-bet').textContent = viewState.currentBet;
       document.getElementById('betting-my-bet').textContent = me ? me.bet : 0;
 
       const preview = document.getElementById('betting-my-hand-preview');
       if (!isMeSpec && me && me.front.length === 2 && me.back.length === 2) {
-        const eF = evaluateTwoCards(me.front[0], me.front[1], rules);
-        const eB = evaluateTwoCards(me.back[0], me.back[1], rules);
+        const eF = evaluateTwoCards(me.front[0], me.front[1]);
+        const eB = evaluateTwoCards(me.back[0], me.back[1]);
         preview.innerHTML = `
           <div><div class="row" style="gap:4px;">${me.front.map(c => renderCardHTML(c, 'sm')).join('')}</div><div class="muted" style="font-size:11px; margin-top:3px;">前：${eF.label}</div></div>
           <div style="width:1px; height:52px; background:rgba(52,211,153,0.3);"></div>
           <div><div class="row" style="gap:4px;">${me.back.map(c => renderCardHTML(c, 'sm')).join('')}</div><div style="font-size:11px; font-weight:800; color:#fde68a; margin-top:3px;">後：${eB.label}</div></div>`;
       } else {
-        preview.innerHTML = `<span class="muted">${isMeSpec ? '👀 觀戰候位中（防偷看暗牌，開牌將公開亮牌）' : '本局已棄牌或淘汰'}</span>`;
+        preview.innerHTML = `<span class="muted">${isMeSpec ? '👀 觀戰中' : '本局已棄牌或淘汰'}</span>`;
       }
 
       const actionsEl = document.getElementById('betting-actions'), specBox = document.getElementById('betting-spectator-box');
@@ -2209,8 +3089,8 @@
       const seated = viewState.players.filter(p => !isSpectatorRole(p));
       document.getElementById('showdown-list').innerHTML = seated.map(p => {
         const hasCards = p.front && p.front.length === 2 && p.back && p.back.length === 2;
-        const eF = hasCards ? evaluateTwoCards(p.front[0], p.front[1], rules) : null;
-        const eB = hasCards ? evaluateTwoCards(p.back[0], p.back[1], rules) : null;
+        const eF = hasCards ? evaluateTwoCards(p.front[0], p.front[1]) : null;
+        const eB = hasCards ? evaluateTwoCards(p.back[0], p.back[1]) : null;
         let cardCls = 'showdown-card', pillCls = 'tag-red';
         if (p.verdictType === 'winner') { cardCls += ' winner'; pillCls = 'tag-gold'; }
         else if (p.verdictType === 'survivor') { cardCls += ' survivor'; pillCls = 'tag-sky'; }
@@ -2226,11 +3106,11 @@
             ${hasCards ? `
               <div class="grid-2" style="gap:10px; margin-top:2px;">
                 <div style="background:rgba(4,18,12,0.7); border-radius:10px; padding:6px 8px; text-align:center;">
-                  <div style="font-size:11px; color:#a7f3d0; font-weight:800; margin-bottom:4px;">前墩：${eF.label}</div>
+                  <div style="font-size:11px; color:#a7f3d0; font-weight:800; margin-bottom:4px;">前：${eF.label}</div>
                   <div class="row" style="justify-content:center; gap:5px;">${p.front.map(c => renderCardHTML(c, 'sm')).join('')}</div>
                 </div>
                 <div style="background:rgba(4,18,12,0.7); border-radius:10px; padding:6px 8px; text-align:center;">
-                  <div style="font-size:11px; color:#fde68a; font-weight:800; margin-bottom:4px;">後墩：${eB.label}</div>
+                  <div style="font-size:11px; color:#fde68a; font-weight:800; margin-bottom:4px;">後：${eB.label}</div>
                   <div class="row" style="justify-content:center; gap:5px;">${p.back.map(c => renderCardHTML(c, 'sm')).join('')}</div>
                 </div>
               </div>` : '<div class="muted" style="font-size:11.5px;">本輪未亮牌</div>'}
@@ -2239,20 +3119,92 @@
 
       const me = viewState.players.find(p => p.id === profile.playerId);
       const isMeSpec = isSpectatorRole(me);
-      const buyBtn = document.getElementById('btn-buy-in');
-      if (sum.canOvertime && me && !isMeSpec && me.status !== 'active' && !me.boughtIn) {
-        document.getElementById('buy-in-cost').textContent = rules.ante;
-        buyBtn.classList.remove('hidden');
-      } else buyBtn.classList.add('hidden');
 
-      document.getElementById('btn-rebuy').classList.toggle('hidden', !(!sum.canOvertime && me && me.chips <= 0));
+      const buyBox = document.getElementById('buy-in-action-box');
+      if (sum.canOvertime && me && !isMeSpec && me.status !== 'active' && !me.boughtIn && !me.giveUpBuyIn) {
+        document.getElementById('buy-in-cost').textContent = rules.ante;
+        buyBox.classList.remove('hidden');
+      } else buyBox.classList.add('hidden');
+
+      const rebuyBtn = document.getElementById('btn-rebuy');
+      if (!sum.canOvertime && me && !isMeSpec && me.chips < rules.ante) {
+        document.getElementById('rebuy-amount').textContent = rules.startChips || 1000;
+        rebuyBtn.classList.remove('hidden');
+      } else rebuyBtn.classList.add('hidden');
+
       document.getElementById('host-showdown-controls').classList.toggle('hidden', !isHost);
       document.getElementById('guest-showdown-wait').classList.toggle('hidden', isHost);
-      if (isHost) document.getElementById('btn-next-round').textContent = sum.canOvertime ? '🔥 開始延長賽發牌' : '🎴 開始下一局';
+      if (isHost) {
+        const isFinal = !sum.canOvertime && viewState.match && viewState.match.isFinalHand;
+        document.getElementById('btn-next-round').textContent = sum.canOvertime ? '🔥 立即進延長賽' : isFinal ? '🏆 立即看總結算' : '⏭️ 立即下一局';
+      }
+    }
+
+    function renderSettlementPhase() {
+      const m = viewState.match || createDefaultMatch();
+      document.getElementById('settlement-subtitle').textContent =
+        `共進行 ${m.roundNum || 1} 局${m.endReason ? ` ・ ${m.endReason}` : ''}`;
+
+      const ranked = [...viewState.players]
+        .filter(p => !isSpectatorRole(p) || p.wins > 0 || p.chips !== p.totalBuyIn)
+        .map(p => ({ ...p, net: p.chips - (p.totalBuyIn || viewState.rules.startChips) }))
+        .sort((a, b) => b.net - a.net);
+
+      const medals = ['🥇', '🥈', '🥉'];
+      document.getElementById('settlement-rank-list').innerHTML = ranked.map((p, idx) => {
+        const netCls = p.net > 0 ? 'net-pos' : p.net < 0 ? 'net-neg' : 'net-zero';
+        const netStr = p.net > 0 ? `+${p.net}` : `${p.net}`;
+        let badges = [];
+        if (idx === 0 && p.net > 0) badges.push('<span class="tag tag-gold">👑 大贏家</span>');
+        if (p.fourKnifeCount > 0) badges.push(`<span class="tag tag-king">🔪 四支刀x${p.fourKnifeCount}</span>`);
+        if (p.rebuyCount > 0) badges.push(`<span class="tag tag-red">補碼x${p.rebuyCount}</span>`);
+
+        return `
+          <div class="rank-row ${idx === 0 ? 'rank-1' : ''}">
+            <div class="row" style="min-width:0;">
+              <span style="font-size:20px; width:26px; text-align:center;">${medals[idx] || (idx + 1)}</span>
+              <div style="min-width:0;">
+                <div class="seat-name" style="font-size:14px;">${p.isBot ? '🤖' : escapeHtml(p.avatar || '😎')} ${escapeHtml(p.name)}</div>
+                <div class="row-wrap" style="margin-top:3px; gap:4px;">
+                  <span class="muted" style="font-size:11px;">餘額 ${p.chips} / 帶入 ${p.totalBuyIn} / 勝 ${p.wins}局</span>
+                  ${badges.join('')}
+                </div>
+              </div>
+            </div>
+            <div class="${netCls}" style="flex-shrink:0;">${netStr}</div>
+          </div>`;
+      }).join('');
+
+      document.getElementById('host-settlement-controls').classList.toggle('hidden', !isHost);
+      document.getElementById('guest-settlement-wait').classList.toggle('hidden', isHost);
+    }
+
+    function copySettlementReport() {
+      if (!viewState) return;
+      SoundEngine.playClick();
+      const m = viewState.match || createDefaultMatch();
+      const ranked = [...viewState.players]
+        .filter(p => !isSpectatorRole(p) || p.wins > 0 || p.chips !== p.totalBuyIn)
+        .map(p => ({ ...p, net: p.chips - (p.totalBuyIn || viewState.rules.startChips) }))
+        .sort((a, b) => b.net - a.net);
+
+      const medals = ['🥇', '🥈', '🥉'];
+      const lines = [
+        `🔪 四支刀戰績結算（共 ${m.roundNum || 1} 局${viewState.rules.jokerMode ? '・鬼牌場' : ''}）`,
+        `底注 ${viewState.rules.ante} ｜ 初始籌碼 ${viewState.rules.startChips}`,
+        '--------------------'
+      ];
+      ranked.forEach((p, i) => {
+        const netStr = p.net > 0 ? `+${p.net}` : `${p.net}`;
+        const note = p.rebuyCount > 0 ? `（補碼${p.rebuyCount}次）` : '';
+        lines.push(`${medals[i] || (i + 1) + '.'} ${p.name}：${netStr}${note}`);
+      });
+      copyTextFallback(lines.join('\n'));
+      showToast('📋 已複製戰績表，可直接貼到 LINE 群組！', 'success');
     }
 
     // =========================================================================
-    // 11. 分享、Toast、彈窗與初始化
+    // 11. 分享、彈窗、輔助與啟動
     // =========================================================================
     function buildExternalBaseUrl() { try { const u = new URL(window.location.href); u.search = ''; return u.toString(); } catch (_) { return window.location.href; } }
     function buildInviteUrl(code) { try { const u = new URL(window.location.href); u.search = ''; u.searchParams.set('room', code); return u.toString(); } catch (_) { return `?room=${code}`; } }
@@ -2267,24 +3219,24 @@
       } catch (_) { try { if (navigator.clipboard) navigator.clipboard.writeText(text); } catch (__) {} }
     }
 
-    function copyLobbyBaseUrl() { SoundEngine.playClick(); copyTextFallback(buildExternalBaseUrl()); showToast('📌 已複製大廳固定網址！', 'success'); }
+    function copyLobbyBaseUrl() { SoundEngine.playClick(); copyTextFallback(buildExternalBaseUrl()); showToast('📌 已複製大廳網址', 'success'); }
     function copyInviteLink() { SoundEngine.playClick(); copyTextFallback(`🔪 線上四支刀開桌啦！房號【${currentRoomCode}】\n點連結直接進房：\n${buildInviteUrl(currentRoomCode)}`); showToast('📋 已複製邀請連結', 'success'); }
     function copyRoomCodeOnly() { SoundEngine.playClick(); copyTextFallback(currentRoomCode); showToast(`📋 已複製房號：${currentRoomCode}`, 'success'); }
-    function copyMyFriendCode() { SoundEngine.playClick(); copyTextFallback(profile.friendCode); showToast(`📋 已複製我的好友碼：${profile.friendCode}`, 'success'); }
-    function copyFriendCardLink() { SoundEngine.playClick(); copyTextFallback(`我是 ${profile.avatar} ${profile.name}，加我四支刀好友！好友碼【${profile.friendCode}】\n${buildFriendCardUrl()}`); showToast('🔗 已複製個人好友名片連結', 'success'); }
+    function copyMyFriendCode() { SoundEngine.playClick(); copyTextFallback(profile.friendCode); showToast(`📋 已複製好友碼：${profile.friendCode}`, 'success'); }
+    function copyFriendCardLink() { SoundEngine.playClick(); copyTextFallback(`我是 ${profile.avatar} ${profile.name}，加我四支刀好友！好友碼【${profile.friendCode}】\n${buildFriendCardUrl()}`); showToast('🔗 已複製名片連結', 'success'); }
 
     function showToast(msg, type = 'info') {
       const stack = document.getElementById('toast-container');
       const el = document.createElement('div');
       el.className = `toast-item toast-${type}`; el.textContent = msg;
-      stack.appendChild(el); setTimeout(() => el.remove(), 3200);
+      stack.appendChild(el); setTimeout(() => el.remove(), 3000);
     }
 
     function showBigBanner(title, sub) {
       const box = document.getElementById('big-banner');
       document.getElementById('big-banner-title').textContent = title;
       document.getElementById('big-banner-sub').textContent = sub;
-      box.classList.remove('hidden'); setTimeout(() => box.classList.add('hidden'), 2600);
+      box.classList.remove('hidden'); setTimeout(() => box.classList.add('hidden'), 2500);
     }
 
     function showSeatBubble(playerId, text) {
@@ -2292,7 +3244,7 @@
       if (!seat) return;
       const old = seat.querySelector('.speech-bubble'); if (old) old.remove();
       const b = document.createElement('div'); b.className = 'speech-bubble'; b.textContent = text;
-      seat.appendChild(b); setTimeout(() => b.remove(), 3200);
+      seat.appendChild(b); setTimeout(() => b.remove(), 3000);
     }
 
     function appendMiniChatLog(senderName, text) {
@@ -2310,7 +3262,7 @@
     function openRulesModal() {
       const r = getActiveRules();
       document.getElementById('rules-live-summary').innerHTML =
-        `📌 <strong>本桌設定：</strong>底注 <strong>${r.ante}</strong> ｜ 單張 J/Q/K：<strong>${r.jqkMode === 'half' ? '半點 (0.5)' : '0 點'}</strong> ｜ 囉互比：<strong>${r.luoCompare === 'rank' ? 'QK > JK > JQ' : '全部平手'}</strong> ｜ 刁牌 <strong>${r.arrangeSec} 秒</strong>`;
+        `📌 底注 <strong>${r.ante}</strong> ｜ 初始籌碼 <strong>${r.startChips}</strong> ｜ 鬼牌 <strong>${r.jokerMode ? '開啟' : '關閉'}</strong> ｜ 限時 <strong>${r.timeLimitMin ? r.timeLimitMin + '分' : '不限'}</strong> ｜ 局數 <strong>${r.roundLimit ? r.roundLimit + '局' : '不限'}</strong>`;
       openModal('modal-rules');
     }
 
@@ -2318,17 +3270,17 @@
 
     function openDiagModal() {
       document.getElementById('diag-content').innerHTML = `
-        <div>• Firebase 雲端連線：<strong>${fbConnected ? '🟢 已連線' : '🔴 未連線'}</strong></div>
-        <div>• 資料庫位址：const FIREBASE_DB_URL = 'https://knife-2d064-default-rtdb.firebaseio.com';
-        <div>• 個人好友碼：<strong>${profile.friendCode}</strong></div>
-        <div>• 當前遊戲角色：<strong>${currentRoomCode ? (isHost ? `👑 房主（房號 ${currentRoomCode}）` : `😎 房客（房號 ${currentRoomCode}）`) : '尚未進房'}</strong></div>
-        ${lastConnError ? `<div style="color:#fca5a5; margin-top:4px;">• 最近異常原因：${escapeHtml(lastConnError)}</div>` : ''}
+        <div>• 雲端連線：<strong>${fbConnected ? '🟢 已連線' : '🔴 未連線'}</strong></div>
+        <div>• 資料庫：<strong>${FIREBASE_DB_URL}</strong></div>
+        <div>• 好友碼：<strong>${profile.friendCode}</strong></div>
+        <div>• 房間狀態：<strong>${currentRoomCode ? (isHost ? `👑 房主（${currentRoomCode}）` : `😎 房客（${currentRoomCode}）`) : '大廳待機'}</strong></div>
+        ${lastConnError ? `<div style="color:#fca5a5; margin-top:4px;">• 異常：${escapeHtml(lastConnError)}</div>` : ''}
       `;
       openModal('modal-diag');
     }
 
-    function toggleSfx() { profile.sfxOn = !profile.sfxOn; safeSetJSON(PROFILE_KEY, profile); updateAudioButtons(); if (profile.sfxOn) SoundEngine.playClick(); showToast(profile.sfxOn ? '🔊 已開啟情境音效' : '🔇 已靜音音效', 'info'); }
-    function toggleVoice() { profile.voiceOn = !profile.voiceOn; safeSetJSON(PROFILE_KEY, profile); updateAudioButtons(); if (profile.voiceOn) SoundEngine.speak('台灣中文語音已開啟', true); showToast(profile.voiceOn ? '🗣️ 已開啟台灣中文語音播報' : '🔇 已關閉語音播報', 'info'); }
+    function toggleSfx() { profile.sfxOn = !profile.sfxOn; safeSetJSON(PROFILE_KEY, profile); updateAudioButtons(); if (profile.sfxOn) SoundEngine.playClick(); showToast(profile.sfxOn ? '🔊 音效與震動已開啟' : '🔇 已靜音', 'info'); }
+    function toggleVoice() { profile.voiceOn = !profile.voiceOn; safeSetJSON(PROFILE_KEY, profile); updateAudioButtons(); if (profile.voiceOn) SoundEngine.speak('語音已開啟', true); showToast(profile.voiceOn ? '🗣️ 語音播報已開啟' : '🔇 語音已關閉', 'info'); }
 
     function updateAudioButtons() {
       const sfxBtn = document.getElementById('btn-toggle-sfx'), voiceBtn = document.getElementById('btn-toggle-voice');
@@ -2356,7 +3308,7 @@
         const autoRoom = sanitizeCode(params.get('room') || '', 6);
         if (autoRoom.length >= 4) {
           document.getElementById('input-room-code').value = autoRoom;
-          showToast(`偵測到邀請房號【${autoRoom}】，可直接按「加入牌桌」！`, 'info');
+          showToast(`偵測到房號【${autoRoom}】，可直接按加入`, 'info');
         }
       } catch (_) {}
 
